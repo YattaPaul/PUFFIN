@@ -18,7 +18,10 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Starts the packaged server against a real PostgreSQL. */
+/**
+ * Starts the server application from the classpath against a real PostgreSQL. That the admin SPA is in
+ * the packaged server jar is checked by {@link ServerPackageIT}.
+ */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @Testcontainers
 class ServerStartupIT {
