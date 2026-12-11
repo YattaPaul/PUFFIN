@@ -24,7 +24,7 @@ Generated code is not committed. Maven writes the server interfaces to `server/t
 ## Prerequisites
 
 - Java 25, an OpenJDK build such as Eclipse Temurin
-- Node.js LTS (22.22 or newer, 24.15 or newer, or 26)
+- Node.js 22.22.3 or a later 22.x, 24.15 or a later 24.x, or 26 or later, as set in `engines` of both SPAs
 - Docker, for the integration tests (they start PostgreSQL with Testcontainers)
 - PostgreSQL 16 to 18, to run the server locally
 
@@ -49,7 +49,9 @@ npm run build
 npm test -- --watch=false
 ```
 
-`npm run build` fails if the build output contains a fixed server address. The web client gets the server address at runtime.
+`npm run build` fails if the build output contains a fixed server address such as `https://host`, `//host`, `host:port` or `IP:port`. `npm test` also runs the tests of this check (`scripts/*.test.mjs`).
+
+The generated API client of the web client uses the relative path `/api/v1`, so it calls the server on the web client's own address. Setting a different server address at runtime, when the web client container starts, is planned but not built yet.
 
 ### Changing the API
 
@@ -57,16 +59,21 @@ Change `api/openapi.yaml` first, then the code. The build fails as long as the c
 
 - An operation the server does not implement does not compile.
 - An API interface without a controller fails `GeneratedApiImplementationTest`.
+- A controller of an API that was removed from the specification does not compile, also without `clean`: the generator deletes its previous output first. `GeneratedApiMatchesSpecificationTest` fails if generated code is left over from an older specification.
 - Client code that uses a changed or removed part of the API does not compile.
+
+Optional fields without a value are left out of JSON responses, not sent as `null`. Only fields marked `nullable` in the specification can be `null`.
 
 ## Run locally
 
-1. Create a database and a user in your local PostgreSQL:
+1. Create a user and a database in your local PostgreSQL. This needs a PostgreSQL superuser, on most Linux systems the system user `postgres`:
 
    ```bash
-   createuser --pwprompt puffin
-   createdb --owner puffin puffin
+   sudo -u postgres createuser --pwprompt puffin
+   sudo -u postgres createdb --owner puffin puffin
    ```
+
+   If your own account is a PostgreSQL superuser, for example with Homebrew on macOS, leave out `sudo -u postgres`.
 
 2. Build the server package (`./mvnw verify`, or `./mvnw package -DskipTests` without tests).
 
