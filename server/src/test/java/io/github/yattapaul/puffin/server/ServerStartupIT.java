@@ -1,0 +1,66 @@
+package io.github.yattapaul.puffin.server;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.client.RestClient;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+/** Starts the packaged server against a real PostgreSQL. */
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@Testcontainers
+class ServerStartupIT {
+
+    @Container
+    @ServiceConnection
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18-alpine");
+
+    @LocalServerPort
+    private int port;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Test
+    void flywayAppliesTheBaselineMigrationOnStartup() {
+        var appliedVersions = jdbc.queryForList(
+                "select version from flyway_schema_history where success order by installed_rank", String.class);
+
+        assertThat(appliedVersions).containsExactly("1");
+    }
+
+    @Test
+    void healthEndpointReportsUp() {
+        Map<String, Object> health = client().get().uri("/actuator/health")
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {
+                });
+
+        assertThat(health).containsEntry("status", "UP");
+    }
+
+    @Test
+    void serverDeliversTheAdminSpa() {
+        var response = client().get().uri("/admin/").accept(MediaType.TEXT_HTML).retrieve().toEntity(String.class);
+
+        assertThat(response.getHeaders().getContentType()).isNotNull()
+                .satisfies(type -> assertThat(type.isCompatibleWith(MediaType.TEXT_HTML)).isTrue());
+        assertThat(response.getBody()).contains("<app-root");
+    }
+
+    private RestClient client() {
+        return RestClient.create("http://localhost:" + port);
+    }
+}

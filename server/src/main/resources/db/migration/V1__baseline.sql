@@ -1,0 +1,2 @@
+-- Baseline of the Puffin database schema.
+-- It creates no tables yet. Each feature adds its tables in a later migration.
