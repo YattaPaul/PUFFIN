@@ -42,7 +42,7 @@ class GeneratedApiImplementationTest {
                 .collect(Collectors.toSet());
     }
 
-    private static Set<Class<?>> apiInterfaces(String apiPackage) {
+    static Set<Class<?>> apiInterfaces(String apiPackage) {
         var scanner = new ClassPathScanningCandidateComponentProvider(false) {
             @Override
             protected boolean isCandidateComponent(AnnotatedBeanDefinition beanDefinition) {

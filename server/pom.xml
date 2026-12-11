@@ -91,10 +91,36 @@
                 <!--
                     Generates the API interfaces from the specification. Controllers implement them.
                     skipDefaultInterface: a new operation without implementation does not compile.
+                    cleanupOutput: an API removed from the specification does not compile either, also without clean.
                     GeneratedApiImplementationTest: a new interface without implementation fails the build.
+                    generateJsonIncludeAnnotations: unset optional fields are left out of responses, not sent as null (E-66).
                 -->
                 <groupId>org.openapitools</groupId>
                 <artifactId>openapi-generator-maven-plugin</artifactId>
+                <configuration>
+                    <generatorName>spring</generatorName>
+                    <cleanupOutput>true</cleanupOutput>
+                    <generateSupportingFiles>false</generateSupportingFiles>
+                    <generateApiTests>false</generateApiTests>
+                    <generateModelTests>false</generateModelTests>
+                    <generateApiDocumentation>false</generateApiDocumentation>
+                    <generateModelDocumentation>false</generateModelDocumentation>
+                    <configOptions>
+                        <interfaceOnly>true</interfaceOnly>
+                        <skipDefaultInterface>true</skipDefaultInterface>
+                        <useSpringBoot4>true</useSpringBoot4>
+                        <useJackson3>true</useJackson3>
+                        <useTags>true</useTags>
+                        <requestMappingMode>api_interface</requestMappingMode>
+                        <useBeanValidation>true</useBeanValidation>
+                        <openApiNullable>false</openApiNullable>
+                        <generateJsonIncludeAnnotations>true</generateJsonIncludeAnnotations>
+                        <generateJsonSetterNullsAnnotations>false</generateJsonSetterNullsAnnotations>
+                        <documentationProvider>none</documentationProvider>
+                        <annotationLibrary>none</annotationLibrary>
+                        <hideGenerationTimestamp>true</hideGenerationTimestamp>
+                    </configOptions>
+                </configuration>
                 <executions>
                     <execution>
                         <id>generate-api-interfaces</id>
@@ -103,29 +129,24 @@
                         </goals>
                         <configuration>
                             <inputSpec>${openapi.spec}</inputSpec>
-                            <generatorName>spring</generatorName>
                             <apiPackage>io.github.yattapaul.puffin.server.api</apiPackage>
                             <modelPackage>io.github.yattapaul.puffin.server.api.model</modelPackage>
-                            <generateSupportingFiles>false</generateSupportingFiles>
-                            <generateApiTests>false</generateApiTests>
-                            <generateModelTests>false</generateModelTests>
-                            <generateApiDocumentation>false</generateApiDocumentation>
-                            <generateModelDocumentation>false</generateModelDocumentation>
-                            <configOptions>
-                                <interfaceOnly>true</interfaceOnly>
-                                <skipDefaultInterface>true</skipDefaultInterface>
-                                <useSpringBoot4>true</useSpringBoot4>
-                                <useJackson3>true</useJackson3>
-                                <useTags>true</useTags>
-                                <requestMappingMode>api_interface</requestMappingMode>
-                                <useBeanValidation>true</useBeanValidation>
-                                <openApiNullable>false</openApiNullable>
-                                <generateJsonIncludeAnnotations>false</generateJsonIncludeAnnotations>
-                                <generateJsonSetterNullsAnnotations>false</generateJsonSetterNullsAnnotations>
-                                <documentationProvider>none</documentationProvider>
-                                <annotationLibrary>none</annotationLibrary>
-                                <hideGenerationTimestamp>true</hideGenerationTimestamp>
-                            </configOptions>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- Models with the same settings, so tests can check how generated models are serialized. -->
+                        <id>generate-test-models</id>
+                        <phase>generate-test-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>${project.basedir}/src/test/openapi/test-models.yaml</inputSpec>
+                            <output>${project.build.directory}/generated-test-sources/openapi</output>
+                            <modelPackage>io.github.yattapaul.puffin.server.api.testmodel</modelPackage>
+                            <generateApis>false</generateApis>
+                            <addCompileSourceRoot>false</addCompileSourceRoot>
+                            <addTestCompileSourceRoot>true</addTestCompileSourceRoot>
                         </configuration>
                     </execution>
                 </executions>
@@ -136,6 +157,11 @@
             </plugin>
             <plugin>
                 <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <puffin.server.jar>${project.build.directory}/${project.build.finalName}.jar</puffin.server.jar>
+                    </systemPropertyVariables>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>
