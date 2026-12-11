@@ -83,7 +83,7 @@ Change `api/openapi.yaml` first, then the code. The build fails as long as the c
 
 4. Check that it runs:
 
-   - Health: `curl http://localhost:8080/actuator/health` answers `{"status":"UP"}`
+   - Health: `curl http://localhost:8080/actuator/health` answers with `"status":"UP"`
    - Admin SPA: <http://localhost:8080/admin/>
 
 To work on a user interface with live reload, start the Angular dev server in its directory with `npm start`. The web client then runs on <http://localhost:4200/>, the admin SPA on <http://localhost:4200/admin/>.
