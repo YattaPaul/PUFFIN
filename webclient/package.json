@@ -12,7 +12,8 @@
     "prewatch": "npm run generate:api",
     "watch": "ng build --watch --configuration development",
     "pretest": "npm run generate:api",
-    "test": "ng test"
+    "test": "ng test",
+    "posttest": "node --test scripts/*.test.mjs"
   },
   "private": true,
   "engines": {
