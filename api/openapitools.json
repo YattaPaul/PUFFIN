@@ -1,0 +1,18 @@
+{
+  "spaces": 2,
+  "generator-cli": {
+    "version": "7.28.0",
+    "generators": {
+      "typescript-angular": {
+        "generatorName": "typescript-angular",
+        "inputSpec": "#{cwd}/../api/openapi.yaml",
+        "output": "#{cwd}/src/generated/api",
+        "additionalProperties": {
+          "fileNaming": "kebab-case",
+          "ngVersion": "22.0.0",
+          "providedIn": "root"
+        }
+      }
+    }
+  }
+}

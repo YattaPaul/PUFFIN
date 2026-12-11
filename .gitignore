@@ -23,3 +23,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Generated from api/openapi.yaml during the build
+/admin-spa/src/generated/
+/webclient/src/generated/

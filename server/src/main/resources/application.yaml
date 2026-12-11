@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: puffin-server
+  # The database connection has no defaults and is set from the environment:
+  # SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

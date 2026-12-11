@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info:
+  title: Puffin API
+  description: Public API of the Puffin server, used by the admin SPA and all chat clients.
+  version: 1.0.0
+servers:
+  # Relative on purpose: clients resolve it against the server address they are configured with.
+  - url: /api/v1
+paths: {}
