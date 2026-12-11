@@ -26,7 +26,7 @@ Generated code is not committed. Maven writes the server interfaces to `server/t
 - Java 25, an OpenJDK build such as Eclipse Temurin
 - Node.js LTS (22.22 or newer, 24.15 or newer, or 26)
 - Docker, for the integration tests (they start PostgreSQL with Testcontainers)
-- PostgreSQL 16 or newer, to run the server locally
+- PostgreSQL 16 to 18, to run the server locally
 
 Maven itself is not needed: the Maven wrapper `./mvnw` (`mvnw.cmd` on Windows) downloads the right version.
 
