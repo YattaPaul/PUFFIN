@@ -1,0 +1,25 @@
+# Build output
+target/
+dist/
+out/
+build/
+.angular/
+coverage/
+
+# Dependencies
+node_modules/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# IDEs and OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
