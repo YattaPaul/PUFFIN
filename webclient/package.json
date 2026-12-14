@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "generate:api": "openapi-generator-cli --openapitools ../api/openapitools.json generate --generator-key typescript-angular",
+    "generate:api": "node -e \"require('node:fs').rmSync('src/generated/api', { recursive: true, force: true })\" && openapi-generator-cli --openapitools ../api/openapitools.json generate --generator-key typescript-angular",
     "prestart": "npm run generate:api",
     "start": "ng serve",
     "prebuild": "npm run generate:api",

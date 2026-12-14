@@ -60,7 +60,7 @@ Change `api/openapi.yaml` first, then the code. The build fails as long as the c
 - An operation the server does not implement does not compile.
 - An API interface without a controller fails `GeneratedApiImplementationTest`.
 - A controller of an API that was removed from the specification does not compile, also without `clean`: the generator deletes its previous output first. `GeneratedApiMatchesSpecificationTest` fails if generated code is left over from an older specification.
-- Client code that uses a changed or removed part of the API does not compile.
+- Client code that uses a changed or removed part of the API does not compile, also without `clean`: `npm run generate:api` deletes `src/generated/api` before it generates the client again.
 
 Optional fields without a value are left out of JSON responses, not sent as `null`. Only fields marked `nullable` in the specification can be `null`.
 
