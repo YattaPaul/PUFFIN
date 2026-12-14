@@ -24,4 +24,4 @@ Planning stays in Confluence and Jira (E-58). Do not record decisions, open ques
 
 ## Building
 
-See the README: `./mvnw verify` builds and tests the API specification, the admin SPA and the server. The web client is built with npm in `webclient/`. Change `api/openapi.yaml` before the code that implements or uses it.
+See the developer guide in `docs/developer-guide/`: `./mvnw verify` builds and tests the API specification, the admin SPA and the server. The web client is built with npm in `webclient/`. Change `api/openapi.yaml` before the code that implements or uses it. In a Claude Code cloud session, set up Java 25, `JAVA_HOME` and the Docker daemon as described in `docs/developer-guide/environment.md` first.
