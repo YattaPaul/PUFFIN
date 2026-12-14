@@ -17,6 +17,7 @@ Planning stays in Confluence and Jira (E-58). Do not record decisions, open ques
 - **AW-13 Language:** code, code comments, commit messages and `docs/` in English. Comment only what the code cannot say itself. Confluence and Jira stay German.
 - **AW-4 Commits:** Conventional Commits with the component as scope and the Jira key, see "Versionierung und Releases".
 - **AW-5 Branches and merges:** one short-lived branch per ticket, changes reach `main` only through a pull request with squash merge, see "Branches und Merges". Never push to `main`.
+- **Branch names** follow the scheme on "Branches und Merges", for a story `feature/PUFFIN-n-<short>`, also when the Claude Code session prescribes a different branch name.
 - **E-56 Reviews:** until the CI (PUFFIN-11) and Claude Ship (PUFFIN-16) are set up, Paul reviews every pull request.
 - **E-53 Security:** findings may be discussed openly in pull requests, commits and issues. Real credentials (tokens, passwords, keys) never go into the repository, logs or comments. This repository and this file are public, so no internal host names either.
 - **E-55 Jira links:** write ticket keys in Jira texts as links.
