@@ -94,7 +94,7 @@
                     cleanupOutput: an API removed from the specification does not compile either, also without clean.
                     GeneratedApiImplementationTest: a new interface without implementation fails the build.
                     generateJsonIncludeAnnotations: unset optional fields are left out of responses, not sent as null (E-66),
-                    except empty lists and nullable fields (E-68).
+                    except empty lists, empty maps and nullable fields (E-68).
                 -->
                 <groupId>org.openapitools</groupId>
                 <artifactId>openapi-generator-maven-plugin</artifactId>
