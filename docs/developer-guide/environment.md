@@ -86,10 +86,10 @@ The commands below run as `root`, the user of the session.
 3. **Set up a Maven mirror, if the default host of Maven Central is blocked.** Check whether it is reachable:
 
    ```bash
-   curl -sSI https://repo.maven.apache.org/maven2/ | head -1
+   curl -sS -o /dev/null -w '%{http_code}\n' https://repo.maven.apache.org/maven2/
    ```
 
-   If this prints an HTTP status such as `HTTP/2 200`, nothing needs to be done. If it fails with `CONNECT tunnel failed, response 403`, the proxy blocks the host. Maven Central is also served under `repo1.maven.org`; the Maven wrapper downloads Maven itself from there. Create `~/.m2/settings.xml` with a mirror to that host:
+   If this prints `200`, nothing needs to be done. If it prints `CONNECT tunnel failed, response 403` and `000`, the proxy blocks the host. Maven Central is also served under `repo1.maven.org`; the Maven wrapper downloads Maven itself from there. Create `~/.m2/settings.xml` with a mirror to that host:
 
    ```bash
    mkdir -p ~/.m2 && cat > ~/.m2/settings.xml <<'EOF'
@@ -118,6 +118,8 @@ The commands below run as `root`, the user of the session.
    ```
 
    The second command prints the version of the Docker daemon. `service docker start` does not work in the session: it stops with `ulimit: error setting limit (Operation not permitted)`.
+
+   If `docker info` still fails, `/var/log/dockerd.log` says why, for example `process with PID … is still running` when an earlier daemon has not stopped yet.
 
    The daemon does not survive a restart of the session's container. If the integration tests fail with `Could not find a valid Docker environment`, start it again.
 
