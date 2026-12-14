@@ -1,0 +1,11 @@
+# Test fixture for GeneratedApiMatchesSpecificationTest: /removed is no longer specified.
+openapi: 3.0.3
+info:
+  title: Fixture
+  version: 1.0.0
+paths:
+  /kept:
+    get:
+      responses:
+        '204':
+          description: Kept
