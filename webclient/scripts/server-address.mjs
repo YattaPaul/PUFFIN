@@ -13,8 +13,9 @@ const host = `(?:${domainName}|${ipv4}|${ipv6}|localhost)`;
 const addressPatterns = [
   // https://host, http://host, wss://host, ws://host
   /\b(?:https?|wss?):\/\/([^/\s"'`)<>]+)/gi,
-  // //host, without a scheme
-  new RegExp(`(?<![\\w:/\\\\])//(${host})(?![\\w.-])`, 'gi'),
+  // //host, without a scheme. Here also a hostname without a dot, such as a Docker Compose service name,
+  // but not the owner in a public identifier like "-//W3C//DTD XHTML 1.0 Strict//EN".
+  new RegExp(`(?<![\\w:/\\\\+-])//(${host}|${label})(?![\\w.-])`, 'gi'),
   // host:port and IP:port at the start of a string or word. Minified code has expressions like
   // `a?b.length:0` that look the same, but never directly after a quote, a bracket or a space.
   new RegExp(`(?<=^|[\\s"'\`(=])(${host}):\\d{1,5}(?![\\w.])`, 'gim'),
