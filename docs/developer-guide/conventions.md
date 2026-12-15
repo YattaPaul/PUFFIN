@@ -32,7 +32,7 @@ Refs: PUFFIN-42
 ```
 
 - **Types:** `feat`, `fix`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`.
-- **Scopes:** `server`, `admin`, `webclient`, `api`, `build`.
+- **Scopes:** `server`, `admin`, `webclient`, `api`, `build` for the build system (Maven, npm scripts, generator configuration), and `repo` for files that belong to no component, such as `docs/`, the README, `CLAUDE.md` and `.github/` (E-70).
 - **Incompatible changes** are marked with `!` after the scope or with a `BREAKING CHANGE:` trailer.
 - Further Git trailers, such as `Co-authored-by`, may follow `Refs:`.
 
