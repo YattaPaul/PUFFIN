@@ -75,15 +75,9 @@ The commands below run as `root`, the user of the session.
    apt-get update && apt-get install -y openjdk-25-jdk-headless
    ```
 
-2. **Set `JAVA_HOME` in the same command as Maven**, because `JAVA_HOME` still points to Java 21 and an `export` does not carry over to the next command:
+   The `java` on the `PATH` is Java 25 afterwards, so the SPAs' npm scripts need nothing extra. `JAVA_HOME` can still point to Java 21; steps 4 and 5 set it for Maven.
 
-   ```bash
-   export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 && ./mvnw verify
-   ```
-
-   The `java` on the `PATH` is Java 25 after step 1, so the SPAs' npm scripts need nothing extra.
-
-3. **Set up a Maven mirror, if the default host of Maven Central is blocked.** Check whether it is reachable:
+2. **Set up a Maven mirror, if the default host of Maven Central is blocked.** Check whether it is reachable:
 
    ```bash
    curl -sS -o /dev/null -w '%{http_code}\n' https://repo.maven.apache.org/maven2/
@@ -107,7 +101,7 @@ The commands below run as `root`, the user of the session.
 
    If `~/.m2/settings.xml` exists already, add the `<mirror>` element to it instead of overwriting the file. The build log then shows `Downloading from central-repo1: https://repo1.maven.org/maven2/…`.
 
-4. **Start the Docker daemon** in the background and wait until it answers:
+3. **Start the Docker daemon** in the background and wait until it answers:
 
    ```bash
    nohup dockerd > /var/log/dockerd.log 2>&1 &
@@ -123,13 +117,19 @@ The commands below run as `root`, the user of the session.
 
    The daemon does not survive a restart of the session's container. If the integration tests fail with `Could not find a valid Docker environment`, start it again.
 
-5. **Check the environment** as described above, with `JAVA_HOME` set for `./mvnw -v`:
+4. **Check the environment** as described above. Set `JAVA_HOME` in the same command as Maven, because it can still point to Java 21 and an `export` does not carry over to the next command:
 
    ```bash
    export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 && ./mvnw -v
    ```
 
-A cloud environment can have a setup script that runs before each session starts. Such a script can do steps 1 and 3. The Docker daemon has to be started in the session itself.
+5. **Build** as described in [Build and test](build.md), again with `JAVA_HOME` in the same command:
+
+   ```bash
+   export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 && ./mvnw verify
+   ```
+
+A cloud environment can have a setup script that runs before each session starts. Such a script can do steps 1 and 2. The Docker daemon has to be started in the session itself.
 
 ### Known problems
 
