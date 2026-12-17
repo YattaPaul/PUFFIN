@@ -174,14 +174,29 @@ jobs:
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
+        # Only a missing green run or an expired summary skips the comparison; any other error fails the job, so
+        # that a drop in coverage cannot pass because the baseline could not be fetched.
         run: |
           run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event push \
             --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           if [ -z "$run_id" ]; then
-            echo "No green run on main yet."
-          elif ! gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name coverage-summary --dir coverage-baseline; then
-            echo "Run $run_id on main has no coverage summary (it may have expired)."
+            echo "::warning::There is no green run on main yet, so the total coverage is not compared."
+            exit 0
           fi
+          state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?name=coverage-summary" \
+            --jq 'if .total_count == 0 then "missing" elif .artifacts[0].expired then "expired" else "available" end')
+          case "$state" in
+            expired)
+              echo "::warning::The coverage summary of run $run_id on main has expired, so the total coverage is not compared."
+              ;;
+            available)
+              gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name coverage-summary --dir coverage-baseline
+              ;;
+            *)
+              echo "::error::Run $run_id on main is green but has no coverage summary."
+              exit 1
+              ;;
+          esac
       - name: Check the total coverage against main
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && hashFiles('coverage-baseline/coverage-summary.json') != '' }}
         run: python .github/scripts/coverage_rules.py compare --baseline coverage-baseline/coverage-summary.json --current coverage-summary.json

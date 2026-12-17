@@ -116,8 +116,8 @@ def command_compare(args):
     baseline_path = Path(args.baseline)
     if not baseline_path.is_file():
         message = (
-            f"No baseline found ({baseline_path}): there is no green run on main with a coverage summary yet."
-            " The total coverage is not compared."
+            f"No baseline found ({baseline_path}), so the total coverage is not compared."
+            " See docs/developer-guide/ci-checks.md for how to create one."
         )
         print(f"::warning::{message}" if os.environ.get("GITHUB_ACTIONS") else message)
         write_step_summary("### Total line coverage against main\n\n" + message)

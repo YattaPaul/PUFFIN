@@ -41,7 +41,7 @@ What is not measured: code generated from the specification (the server's `io.gi
 
 Only lines with coverage data count for new and changed code. Changes to tests, documentation, configuration files or the specification therefore do not count; a pull request without such lines passes.
 
-If there is no summary of a green run on `main` (before the first run, or after the artifact expired after 90 days), the total coverage is not compared. The `Coverage` job then shows a warning and passes.
+If there is no green run on `main` yet, or the summary of the last green run has expired after 90 days, the total coverage is not compared. The `Coverage` job then shows a warning that names the reason, and passes. Any other error while fetching the summary fails the job, for example a failed download or a green run without a summary, so that a drop in coverage cannot pass unnoticed. Run the job again once the cause is gone.
 
 Negative tests for every error case of security-critical code (AW-6) cannot be measured; the review checks them.
 
