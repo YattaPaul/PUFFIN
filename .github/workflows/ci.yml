@@ -41,16 +41,11 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - name: Restore the Maven distribution of the wrapper
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.m2/wrapper
-          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: Download Maven, retrying when Maven Central refuses
         run: |
           for attempt in 1 2 3; do
             ./mvnw --batch-mode --version && exit 0
-            sleep $((attempt * 30))
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 30)); fi
           done
           exit 1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
