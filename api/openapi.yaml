@@ -7,3 +7,12 @@ servers:
   # Relative on purpose: clients resolve it against the server address they are configured with.
   - url: /api/v1
 paths: {}
+components:
+  schemas:
+    ServerInfo:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          description: Name of the server instance.
