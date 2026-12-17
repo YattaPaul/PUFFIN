@@ -140,6 +140,7 @@ The tests of the CI scripts run with `python3 -m unittest discover --start-direc
 ## When a check fails
 
 - **`Server (…)` or `Web client`:** the job log names the failing step and test. Run the same command locally, see above.
+- **A download fails**, for example `wget: Failed to fetch https://repo1.maven.org/…` or HTTP 429: Maven Central limits the number of downloads. The jobs keep Maven, the Maven dependencies, the npm packages and the OpenAPI Generator jar in GitHub's cache between runs, but a new pull request can use only what runs on `main` have cached. Run the failed job again.
 - **Rule for security-critical packages:** the log line `Rule violated for package …` names the package and its branch coverage. Add tests for the uncovered branches, see the server's coverage report.
 - **`Coverage`:** the job summary shows which rule failed. For new and changed code it lists each file with its uncovered lines; for the total coverage it shows the change per component.
 - **`PR title`:** the job log says what is wrong with the title. Edit the title; the check runs again.

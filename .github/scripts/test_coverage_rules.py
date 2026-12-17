@@ -3,7 +3,7 @@ import json
 import os
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -95,6 +95,7 @@ class CompareCommandTest(unittest.TestCase):
         environment = {k: v for k, v in os.environ.items() if k not in ("GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY")}
         self.enterContext(mock.patch.dict(os.environ, environment, clear=True))
         self.enterContext(redirect_stdout(io.StringIO()))
+        self.enterContext(redirect_stderr(io.StringIO()))
 
     def test_exit_code_fails_on_a_drop(self):
         with tempfile.TemporaryDirectory() as directory:
