@@ -27,3 +27,6 @@ Thumbs.db
 # Generated from api/openapi.yaml during the build
 /admin-spa/src/generated/
 /webclient/src/generated/
+
+# Python
+__pycache__/

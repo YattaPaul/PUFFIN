@@ -1,0 +1,32 @@
+# Checks the pull request title, which becomes the commit title on main with a squash merge (E-61, E-65).
+# Its own workflow, so that editing the title runs only this check and not the whole CI.
+name: PR title
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: PR title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: "Check the format type(scope): text (PUFFIN-n)"
+        env:
+          # Passed as a variable, never pasted into the script: a title can contain shell syntax.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 .github/scripts/check_pr_title.py "$TITLE"

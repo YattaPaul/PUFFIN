@@ -1,0 +1,180 @@
+# Build, tests and coverage rules for every pull request to main and every push to main (AW-5, AW-6).
+# What each job checks and how to run it locally: docs/developer-guide/ci-checks.md
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# The workflow grants no rights; each job asks for the ones it needs. No job uses secrets, so pull requests
+# from forks run the same way, with a read-only token.
+permissions: {}
+
+concurrency:
+  # A new push to a pull request cancels its older run. Runs on main are never cancelled: each SHA is a group.
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server (PostgreSQL ${{ matrix.postgres }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest and newest supported PostgreSQL version (E-64).
+        postgres: [16, 18]
+        include:
+          - postgres: 18
+            coverage: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: admin-spa/package-lock.json
+      - name: Restore the OpenAPI Generator jar
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/openapi-generator-cli
+          key: openapi-generator-cli-${{ hashFiles('api/openapitools.json') }}
+      - name: Build and test API specification, admin SPA and server
+        run: ./mvnw --batch-mode --no-transfer-progress verify -Dpuffin.it.postgres.version=${{ matrix.postgres }}
+      - name: Keep the server coverage report
+        if: matrix.coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-server
+          path: server/target/site/jacoco/
+          if-no-files-found: error
+      - name: Keep the admin SPA coverage report
+        if: matrix.coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-admin-spa
+          path: admin-spa/coverage/admin-spa/
+          if-no-files-found: error
+
+  webclient:
+    # Not part of the Maven build, because the web client is released on its own (E-30).
+    name: Web client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: webclient
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Java for the OpenAPI Generator
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: webclient/package-lock.json
+      - name: Restore the OpenAPI Generator jar
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/openapi-generator-cli
+          key: openapi-generator-cli-${{ hashFiles('api/openapitools.json') }}
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build (generates the API client from the specification)
+        run: npm run build
+      - name: Test
+        run: npm test -- --watch=false
+      - name: Keep the coverage report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-webclient
+          path: webclient/coverage/webclient/
+          if-no-files-found: error
+
+  coverage:
+    # New and changed code needs at least 80 % line coverage, and the total line coverage of a component must
+    # not drop by more than 0.5 percentage points against the last green run on main (AW-6).
+    name: Coverage
+    needs: [server, webclient]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Finds the last green run on main and downloads its coverage summary.
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # diff-cover compares with the base branch.
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: .github/scripts/requirements.txt
+      - name: Install diff-cover
+        run: pip install --requirement .github/scripts/requirements.txt
+      - name: Test the CI scripts
+        run: python -m unittest discover --start-directory .github/scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-server
+          path: server/target/site/jacoco
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-admin-spa
+          path: admin-spa/coverage/admin-spa
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-webclient
+          path: webclient/coverage/webclient
+      - name: Summarize the total coverage
+        run: python .github/scripts/coverage_rules.py summary --output coverage-summary.json
+      - name: Keep the summary as baseline for pull requests
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-summary
+          path: coverage-summary.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Check new and changed code (at least 80 %)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python .github/scripts/coverage_rules.py new-code --compare-branch "origin/$BASE_REF" --markdown diff-cover.md
+      - name: Fetch the coverage summary of the last green run on main
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event push \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$run_id" ]; then
+            echo "No green run on main yet."
+          elif ! gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name coverage-summary --dir baseline; then
+            echo "Run $run_id on main has no coverage summary (it may have expired)."
+          fi
+      - name: Check the total coverage against main
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: python .github/scripts/coverage_rules.py compare --baseline baseline/coverage-summary.json --current coverage-summary.json
