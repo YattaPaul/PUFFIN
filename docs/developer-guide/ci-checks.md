@@ -100,10 +100,10 @@ Set up your machine first, see [Environment](environment.md); the integration te
    (cd webclient && npm ci && npm run build && npm test -- --watch=false)
    ```
 
-4. **Coverage**, after steps 1 and 3, which write the reports. The coverage rules need Python 3.11 or later and diff-cover. Install diff-cover once into a virtual environment, here `~/.venvs/puffin-ci`:
+4. **Coverage**, after steps 1 and 3, which write the reports. The coverage rules need Python 3.11 or later and diff-cover. Install diff-cover once into a virtual environment, here `~/.venvs/puffin-ci`. `.github/scripts/requirements.txt` pins diff-cover and all its dependencies with their hashes, and pip installs nothing that does not match:
 
    ```bash
-   python3 -m venv ~/.venvs/puffin-ci && ~/.venvs/puffin-ci/bin/pip install -r .github/scripts/requirements.txt
+   python3 -m venv ~/.venvs/puffin-ci && ~/.venvs/puffin-ci/bin/pip install --require-hashes -r .github/scripts/requirements.txt
    ```
 
    On Ubuntu, `python3 -m venv` needs the package `python3-venv`.

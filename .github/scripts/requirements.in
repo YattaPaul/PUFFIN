@@ -1,0 +1,3 @@
+# Direct dependencies of the CI scripts. requirements.txt pins them and all their dependencies with hashes.
+# After a change here, regenerate it with pip-tools (pip install pip-tools), using the command in its header.
+diff-cover==12.0.0

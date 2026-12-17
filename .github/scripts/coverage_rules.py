@@ -141,7 +141,7 @@ def command_new_code(args):
     beside_python = Path(sys.executable).parent / "diff-cover"
     diff_cover = str(beside_python) if beside_python.is_file() else shutil.which("diff-cover")
     if diff_cover is None:
-        raise SystemExit("diff-cover is not installed: pip install -r .github/scripts/requirements.txt")
+        raise SystemExit("diff-cover is not installed: pip install --require-hashes -r .github/scripts/requirements.txt")
     root = Path(args.root)
     reports = [str(root / path) for _, path in REPORTS.values()]
     missing = [report for report in reports if not Path(report).is_file()]
