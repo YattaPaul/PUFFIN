@@ -11,8 +11,8 @@ components:
   schemas:
     ServerInfo:
       type: object
-      required: [name]
+      required: [title]
       properties:
-        name:
+        title:
           type: string
-          description: Name of the server instance.
+          description: Title of the server instance.
