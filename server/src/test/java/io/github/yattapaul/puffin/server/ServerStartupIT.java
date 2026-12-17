@@ -44,7 +44,7 @@ class ServerStartupIT {
         var appliedVersions = jdbc.queryForList(
                 "select version from flyway_schema_history where success order by installed_rank", String.class);
 
-        assertThat(appliedVersions).containsExactly("1");
+        assertThat(appliedVersions).containsExactly("1", "2");
     }
 
     @Test
