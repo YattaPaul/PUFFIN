@@ -1,6 +1,6 @@
 # Developer guide
 
-How to set up a machine, build and test Puffin, and the conventions for code, commits and pull requests.
+How to set up a machine, build and test Puffin, and the conventions for code, commits and pull requests. The commands in this guide are written for Linux; on other systems, adapt them yourself (E-71).
 
 | Page                                | Content                                                                                             |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------- |
