@@ -21,7 +21,6 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
-              "src/app/app.config.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
@@ -30,9 +29,7 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.scss"
-            ]
+            "styles": ["src/styles.scss"]
           },
           "configurations": {
             "production": {
@@ -74,20 +71,14 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "coverage": true,
-            "coverageInclude": [
-              "src/**/*.ts"
-            ],
+            "coverageInclude": ["src/**/*.ts"],
             "coverageExclude": [
               "src/**/*.spec.ts",
               "src/generated/**",
               "src/main.ts",
               "src/app/app.config.ts"
             ],
-            "coverageReporters": [
-              "html",
-              "cobertura",
-              "text-summary"
-            ]
+            "coverageReporters": ["html", "cobertura", "text-summary"]
           }
         }
       }
