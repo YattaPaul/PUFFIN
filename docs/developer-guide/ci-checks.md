@@ -164,4 +164,4 @@ The tests of the CI scripts run with `python3 -m unittest discover --start-direc
 
 ## Settings on GitHub
 
-The repository settings, not the workflows, make the checks required: `main` is protected, a pull request can be merged only as a squash merge after all checks above are green, and the squash commit takes the pull request title and description (E-65). The product owner maintains these settings. A check that is renamed in a workflow must be renamed in the required checks too; until then, pull requests wait for the old name.
+The repository settings, not the workflows, make the checks required: `main` is protected, and a pull request can be merged only as a squash merge, when its branch is up to date with `main` and all checks above are green (AW-5). Up to date means that the checks ran against the current `main`, so two pull requests that are green on their own cannot break `main` together. The squash commit takes the pull request title and description (E-65). The product owner maintains these settings. A check that is renamed in a workflow must be renamed in the required checks too; until then, pull requests wait for the old name.
