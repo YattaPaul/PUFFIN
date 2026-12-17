@@ -116,19 +116,35 @@ Set up your machine first, see [Environment](environment.md); the integration te
 
    It prints the uncovered lines of each changed file and fails below 80 %.
 
-   Total coverage: write the summary of your branch, then compare it with a summary of `main`. Either download the summary of the last green run on `main` with the [GitHub CLI](https://cli.github.com/), logged in with `gh auth login` (`gh run list --repo YattaPaul/PUFFIN --workflow ci.yml --branch main --event push --status success --limit 1` shows the run's ID):
+   Total coverage: compare the summary of your branch with a summary of `main`, in `coverage-baseline/coverage-summary.json`. Get the summary of `main` in one of two ways:
 
-   ```bash
-   gh run download <run ID> --repo YattaPaul/PUFFIN --name coverage-summary --dir coverage-baseline
-   ```
+   - Download the summary of the last green run on `main` with the [GitHub CLI](https://cli.github.com/), logged in with `gh auth login`. `gh run list --repo YattaPaul/PUFFIN --workflow ci.yml --branch main --event push --status success --limit 1` shows the run's ID:
 
-   or build `main` yourself and run the `summary` command below there, with `--output coverage-baseline/coverage-summary.json`. Then, on your branch:
+     ```bash
+     gh run download <run ID> --repo YattaPaul/PUFFIN --name coverage-summary --dir coverage-baseline
+     ```
+
+   - Or build `main` yourself in a separate worktree next to your clone, so that the reports of your branch stay as they are. Create the worktree:
+
+     ```bash
+     git fetch origin main && git worktree add ../puffin-main origin/main
+     ```
+
+     In `../puffin-main`, run steps 1 and 3. Then, back in your clone, write the summary of `main` from the worktree's reports:
+
+     ```bash
+     python3 .github/scripts/coverage_rules.py summary --root ../puffin-main --output coverage-baseline/coverage-summary.json
+     ```
+
+     Remove the worktree when you no longer need it, with `git worktree remove ../puffin-main`.
+
+   Then, in your clone, write the summary of your branch and compare:
 
    ```bash
    python3 .github/scripts/coverage_rules.py summary --output coverage-summary.json && python3 .github/scripts/coverage_rules.py compare --baseline coverage-baseline/coverage-summary.json --current coverage-summary.json
    ```
 
-   `summary` and `compare` need no packages besides Python. Git ignores `coverage-baseline/` and `coverage-summary.json`.
+   The reports of your branch must come from steps 1 and 3 on your branch's current state. `summary` and `compare` need no packages besides Python. Git ignores `coverage-baseline/` and `coverage-summary.json`.
 
 5. **PR title:**
 
