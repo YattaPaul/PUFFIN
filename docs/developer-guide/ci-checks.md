@@ -37,7 +37,7 @@ What is measured:
 - **Server:** JaCoCo measures unit tests and integration tests together.
 - **Admin SPA and web client:** Vitest measures the unit and component tests (v8 coverage) of all files under `src/`.
 
-What is not measured: code generated from the specification (the server's `io.github.yattapaul.puffin.server.api.model` and the SPAs' `src/generated/`), the bootstrap code (`PuffinServerApplication`, `main.ts`), the SPAs' `app.config.ts`, which only holds configuration, and test code. The build and CI scripts in `webclient/scripts/` and `.github/scripts/` have their own tests, which are not measured.
+What is not measured (AW-6, E-73): code generated from the specification (the server's `io.github.yattapaul.puffin.server.api.model` and the SPAs' `src/generated/`), the bootstrap code (`PuffinServerApplication`, `main.ts`), the SPAs' `app.config.ts`, which only holds configuration, the build and CI scripts (`.github/scripts/` and the `scripts/` folder of a component, today `webclient/scripts/`), and test code. The scripts still need tests (E-73): the `Coverage` job runs the tests in `.github/scripts/`, and `npm test` in `webclient/` runs those in `webclient/scripts/`.
 
 Only lines with coverage data count for new and changed code. Changes to tests, documentation, configuration files or the specification therefore do not count; a pull request without such lines passes.
 
