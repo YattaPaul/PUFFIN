@@ -1,7 +1,11 @@
+import io
 import json
+import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 import coverage_rules as coverage
 
@@ -86,6 +90,12 @@ class CompareTest(unittest.TestCase):
 
 
 class CompareCommandTest(unittest.TestCase):
+    def setUp(self):
+        # In GitHub Actions, the commands would write to the job summary and annotate the job.
+        environment = {k: v for k, v in os.environ.items() if k not in ("GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY")}
+        self.enterContext(mock.patch.dict(os.environ, environment, clear=True))
+        self.enterContext(redirect_stdout(io.StringIO()))
+
     def test_exit_code_fails_on_a_drop(self):
         with tempfile.TemporaryDirectory() as directory:
             baseline = self._write(directory, "baseline.json", {"server": entry(9, 10)})

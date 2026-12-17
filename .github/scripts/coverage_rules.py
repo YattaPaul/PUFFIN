@@ -97,7 +97,9 @@ def write_step_summary(text):
 
 def command_summary(args):
     summary = summarize(Path(args.root))
-    Path(args.output).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     rows = ["| Component | Covered lines | Lines | Line coverage |", "| --- | --- | --- | --- |"]
     rows += [
         f"| {name} | {values['covered']} | {values['total']} | {format_percent(values['percent'])} |"

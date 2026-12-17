@@ -10,6 +10,7 @@ This page describes how to set up a machine to build and test Puffin: a local ma
 | Node.js    | 22.22.3 or a later 22.x, 24.15 or a later 24.x, or 26 or later, as set in `engines` of both SPAs | Admin SPA and web client. `.nvmrc` selects 26 for nvm.                                                                                     |
 | Docker     | A running Docker daemon                                                                          | The integration tests: Testcontainers starts PostgreSQL in a container.                                                                    |
 | PostgreSQL | 16 to 18 (E-64)                                                                                  | Only to run the server on your machine.                                                                                                    |
+| Python     | 3.11 or later, with `venv`                                                                       | Only to run the coverage rules of the CI on your machine, see [CI checks](ci-checks.md#run-the-checks-locally).                            |
 | Git        | Any recent version                                                                               | Working with the repository.                                                                                                               |
 
 Maven itself is not needed. The Maven wrapper `./mvnw` (`mvnw.cmd` on Windows) downloads Maven 3.9.16 on first use.
@@ -60,7 +61,7 @@ Then check the environment as above and build, see [Build and test](build.md).
 
 ## Claude Code cloud session
 
-A cloud session of Claude Code runs in a fresh container based on Ubuntu 24.04. As found in December 2026, the container brings Node.js 22, Java 21 and Docker. Node.js 22 meets the version above. Unless a setup script of the cloud environment has changed it:
+A cloud session of Claude Code runs in a fresh container based on Ubuntu 24.04. As found in December 2026, the container brings Node.js 22, Java 21 and Docker. Node.js 22 meets the version above. Unless the setup script or the environment variables of the cloud environment have changed it:
 
 - Java 25 is missing, and `JAVA_HOME` points to Java 21 (set in `/etc/profile.d/java.sh`).
 - The Docker daemon is installed but not running.
@@ -117,7 +118,7 @@ The commands below run as `root`, the user of the session.
 
    The daemon does not survive a restart of the session's container. If the integration tests fail with `Could not find a valid Docker environment`, start it again.
 
-4. **Check the environment** as described above. Set `JAVA_HOME` in the same command as Maven, because it can still point to Java 21 and an `export` does not carry over to the next command:
+4. **Check the environment** as described above. If `echo $JAVA_HOME` already shows `/usr/lib/jvm/java-25-openjdk-amd64`, for example because the cloud environment sets this variable, run `./mvnw -v` and, in step 5, `./mvnw verify` as they are. Otherwise set `JAVA_HOME` in the same command as Maven, because it can still point to Java 21 and an `export` does not carry over to the next command:
 
    ```bash
    export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 && ./mvnw -v

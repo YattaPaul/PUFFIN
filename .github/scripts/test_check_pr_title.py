@@ -1,4 +1,8 @@
+import io
+import os
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
 
 from check_pr_title import SCOPES, TYPES, main, problems
 
@@ -45,6 +49,11 @@ class CheckPrTitleTest(unittest.TestCase):
                 self.assertIn("does not have the format", problems(title)[0])
 
     def test_exit_code_tells_valid_from_invalid(self):
+        environment = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
+        self.enterContext(mock.patch.dict(os.environ, environment, clear=True))
+        self.enterContext(redirect_stdout(io.StringIO()))
+        self.enterContext(redirect_stderr(io.StringIO()))
+
         self.assertEqual(main(["check_pr_title.py", "ci(repo): add the CI pipeline (PUFFIN-11)"]), 0)
         self.assertEqual(main(["check_pr_title.py", "Add the CI pipeline"]), 1)
         self.assertEqual(main(["check_pr_title.py"]), 2)

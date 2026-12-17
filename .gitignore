@@ -5,6 +5,8 @@ out/
 build/
 .angular/
 coverage/
+coverage-baseline/
+coverage-summary.json
 
 # Dependencies
 node_modules/

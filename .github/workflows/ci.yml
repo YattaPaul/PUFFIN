@@ -172,9 +172,9 @@ jobs:
             --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           if [ -z "$run_id" ]; then
             echo "No green run on main yet."
-          elif ! gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name coverage-summary --dir baseline; then
+          elif ! gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name coverage-summary --dir coverage-baseline; then
             echo "Run $run_id on main has no coverage summary (it may have expired)."
           fi
       - name: Check the total coverage against main
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        run: python .github/scripts/coverage_rules.py compare --baseline baseline/coverage-summary.json --current coverage-summary.json
+        run: python .github/scripts/coverage_rules.py compare --baseline coverage-baseline/coverage-summary.json --current coverage-summary.json
