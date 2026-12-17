@@ -239,8 +239,8 @@
                     <execution>
                         <!--
                             The list of security-critical packages (AW-6): each of these packages and each of their
-                            subpackages needs at least 90 % branch coverage, or the build fails. A package without
-                            branches passes. Keep the list in docs/developer-guide/ci-checks.md in step.
+                            subpackages needs at least 90 % branch coverage and 90 % line coverage (E-73), or the
+                            build fails. Keep the list in docs/developer-guide/ci-checks.md in step.
                         -->
                         <id>check-security-critical-packages</id>
                         <goals>
@@ -262,6 +262,11 @@
                                     <limits>
                                         <limit>
                                             <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
                                             <minimum>0.90</minimum>
                                         </limit>

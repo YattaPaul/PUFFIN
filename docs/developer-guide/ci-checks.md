@@ -24,13 +24,13 @@ On a push to `main`, `ci.yml` runs again. Its `Coverage` job then keeps the summ
 
 ## Coverage rules
 
-These are the rules of AW-6. All of them are measured as line coverage, except the rule for security-critical packages, which measures branches.
+These are the rules of AW-6. All of them measure line coverage; the rule for security-critical packages measures branches as well.
 
-| Rule                             | Value                                                       | Measured with                                                                                                              |
-| -------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| New and changed code             | at least 80 % of the lines the pull request adds or changes | [diff-cover](https://github.com/Bachmann1234/diff_cover) on the diff against the base branch, over all components together |
-| Total coverage of each component | must not drop by more than 0.5 percentage points            | the summary of the last green run on `main`, compared per component: server, admin SPA, web client                         |
-| Security-critical packages       | at least 90 % branch coverage in each package               | the JaCoCo check in the server build, see [below](#security-critical-packages)                                             |
+| Rule                             | Value                                                                       | Measured with                                                                                                              |
+| -------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| New and changed code             | at least 80 % of the lines the pull request adds or changes                 | [diff-cover](https://github.com/Bachmann1234/diff_cover) on the diff against the base branch, over all components together |
+| Total coverage of each component | must not drop by more than 0.5 percentage points                            | the summary of the last green run on `main`, compared per component: server, admin SPA, web client                         |
+| Security-critical packages       | at least 90 % branch coverage and 90 % line coverage in each package (E-73) | the JaCoCo check in the server build, see [below](#security-critical-packages)                                             |
 
 What is measured:
 
@@ -47,7 +47,7 @@ Negative tests for every error case of security-critical code (AW-6) cannot be m
 
 ## Security-critical packages
 
-Code in these packages needs at least 90 % branch coverage, or the server build fails (AW-6). They hold the security-critical areas: sign-in, sessions, passwords and their reset, confirmation and setup codes, SMTP credentials and, from MVP-3, cryptography.
+Code in these packages needs at least 90 % branch coverage and 90 % line coverage, or the server build fails (AW-6, E-73). They hold the security-critical areas: sign-in, sessions, passwords and their reset, confirmation and setup codes, SMTP credentials and, from MVP-3, cryptography.
 
 | Package                                    | Area                                                                       |
 | ------------------------------------------ | -------------------------------------------------------------------------- |
@@ -55,14 +55,15 @@ Code in these packages needs at least 90 % branch coverage, or the server build 
 | `io.github.yattapaul.puffin.server.crypto` | cryptography (from MVP-3)                                                  |
 | `io.github.yattapaul.puffin.server.mail`   | SMTP credentials and mail sending (E-22)                                   |
 
-There is no code in these packages yet. The rule applies to each package and to each of its subpackages on its own, for example also to `…server.auth.session`. A package without branches passes. The rule only sees code in these packages, so code for these areas belongs there.
+There is no code in these packages yet. The rule applies to each package and to each of its subpackages on its own, for example also to `…server.auth.session`. For code without branches, only the line coverage counts. The rule only sees code in these packages, so code for these areas belongs there.
 
 The list is the rule `check-security-critical-packages` in [`server/pom.xml`](../../server/pom.xml). To change it, change the rule and this table in the same pull request.
 
-If the rule fails, the build log names the package:
+If the rule fails, the build log names the package and what is missing:
 
 ```
 [WARNING] Rule violated for package io.github.yattapaul.puffin.server.auth: branches covered ratio is 0.50, but expected minimum is 0.90
+[WARNING] Rule violated for package io.github.yattapaul.puffin.server.mail: lines covered ratio is 0.00, but expected minimum is 0.90
 ```
 
 ## Coverage reports
@@ -141,7 +142,7 @@ The tests of the CI scripts run with `python3 -m unittest discover --start-direc
 
 - **`Server (…)` or `Web client`:** the job log names the failing step and test. Run the same command locally, see above.
 - **A download fails**, for example `wget: Failed to fetch https://repo1.maven.org/…` or HTTP 429: Maven Central limits the number of downloads. The server jobs try to download Maven three times. The jobs keep Maven, the Maven dependencies, the npm packages and the OpenAPI Generator jar in GitHub's cache between runs, but a new pull request can use only what runs on `main` have cached. Run the failed job again.
-- **Rule for security-critical packages:** the log line `Rule violated for package …` names the package and its branch coverage. Add tests for the uncovered branches, see the server's coverage report.
+- **Rule for security-critical packages:** the log line `Rule violated for package …` names the package and its branch or line coverage. Add tests for the uncovered branches and lines, see the server's coverage report.
 - **`Coverage`:** the job summary shows which rule failed. For new and changed code it lists each file with its uncovered lines; for the total coverage it shows the change per component.
 - **`PR title`:** the job log says what is wrong with the title. Edit the title; the check runs again.
 

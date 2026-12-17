@@ -14,7 +14,7 @@ This runs, in this order:
 
 1. **API specification** (`api/`): validates `api/openapi.yaml`.
 2. **Admin SPA** (`admin-spa/`): `npm ci`, generates the TypeScript API client, builds the application and runs its tests with Vitest, which also measures their coverage.
-3. **Server** (`server/`): generates the API interfaces from the specification, compiles, runs the unit tests, builds the server package, runs the integration tests, writes the coverage report and checks the branch coverage of the security-critical packages.
+3. **Server** (`server/`): generates the API interfaces from the specification, compiles, runs the unit tests, builds the server package, runs the integration tests, writes the coverage report and checks the branch and line coverage of the security-critical packages.
 
 The result is `server/target/puffin-server-<version>.jar`, with the admin SPA inside.
 
