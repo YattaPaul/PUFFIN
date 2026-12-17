@@ -69,7 +69,7 @@ Registering with an address that is already registered gives the same answer as 
 
 Will cover: how the server connects to the operator's mail server and reports failures.
 
-Already decided: the mail server and sender domain belong to the operator, and an administrator sets up the connection in the admin UI (E-19). The connection is encrypted with SSL/TLS or STARTTLS by default. STARTTLS is always required: if the mail server does not offer it, sending stops instead of going on unencrypted. An unencrypted connection is a visible, restricted exception for a local mail service, credentials are never sent in plain text, and there is no option to trust all certificates (E-22). A test mail names the cause of a failure: connection, TLS, sign-in or rejected sender (E-22). The mail credentials are stored encrypted (E-24).
+Already decided: the mail server and sender domain belong to the operator, and an administrator sets up the connection in the admin UI (E-19). The connection is encrypted with SSL/TLS or STARTTLS by default. With STARTTLS, encryption is mandatory: if the mail server does not offer it, sending stops instead of going on unencrypted. An unencrypted connection is a visible, restricted exception for a local mail service, credentials are never sent in plain text, and there is no option to trust all certificates (E-22). A test mail names the cause of a failure: connection, TLS, sign-in or rejected sender (E-22). The mail credentials are stored encrypted (E-24).
 
 ## Configuration
 
