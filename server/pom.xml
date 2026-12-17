@@ -194,17 +194,27 @@
                     </excludes>
                 </configuration>
                 <executions>
+                    <!--
+                        append=false: each test run replaces the execution data of earlier builds instead of adding
+                        to it, so a build without clean reports only what its own tests cover.
+                    -->
                     <execution>
                         <id>prepare-agent-unit-tests</id>
                         <goals>
                             <goal>prepare-agent</goal>
                         </goals>
+                        <configuration>
+                            <append>false</append>
+                        </configuration>
                     </execution>
                     <execution>
                         <id>prepare-agent-integration-tests</id>
                         <goals>
                             <goal>prepare-agent-integration</goal>
                         </goals>
+                        <configuration>
+                            <append>false</append>
+                        </configuration>
                     </execution>
                     <execution>
                         <id>merge-unit-and-integration-tests</id>

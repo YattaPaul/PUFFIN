@@ -43,7 +43,7 @@ The integration tests run against PostgreSQL 18, the newest supported version. T
 
 ### Coverage
 
-The build measures the coverage of the tests that ran: JaCoCo for the server, unit and integration tests together, and Vitest for the admin SPA. Without the integration tests (`-DskipITs`), the server's coverage is lower than in the CI, so the rule for security-critical packages can fail locally although it passes there. The reports, the coverage rules and the list of security-critical packages are described in [CI checks](ci-checks.md#coverage-rules).
+The build measures the coverage of the tests that ran: JaCoCo for the server, unit and integration tests together, and Vitest for the admin SPA. Each run of the server's unit or integration tests replaces their coverage data from the previous build, so a removed test shows in the next build, also without `clean`. Tests that a build skips (`-DskipTests`, `-DskipITs`) keep their data from the previous build, and the report and the rule for security-critical packages use it. Without any data from the integration tests, for example with `./mvnw clean verify -DskipITs`, the server's coverage is lower than in the CI, so the rule for security-critical packages can fail locally although it passes there. `./mvnw clean verify` measures the same way as the CI. The reports, the coverage rules and the list of security-critical packages are described in [CI checks](ci-checks.md#coverage-rules).
 
 ## Web client
 
