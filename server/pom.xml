@@ -16,6 +16,11 @@
 
     <properties>
         <openapi.spec>${project.basedir}/../api/openapi.yaml</openapi.spec>
+        <!--
+            PostgreSQL major version the integration tests run against. The CI runs them with the oldest
+            and the newest supported version, 16 and 18 (E-64): -Dpuffin.it.postgres.version=16
+        -->
+        <puffin.it.postgres.version>18</puffin.it.postgres.version>
     </properties>
 
     <dependencies>
@@ -161,6 +166,7 @@
                 <configuration>
                     <systemPropertyVariables>
                         <puffin.server.jar>${project.build.directory}/${project.build.finalName}.jar</puffin.server.jar>
+                        <puffin.it.postgres.version>${puffin.it.postgres.version}</puffin.it.postgres.version>
                     </systemPropertyVariables>
                 </configuration>
                 <executions>
@@ -169,6 +175,115 @@
                             <goal>integration-test</goal>
                             <goal>verify</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!--
+                    Measures the coverage of unit and integration tests together (AW-6). Code generated from the
+                    specification and the bootstrap class are not measured. The report is written to
+                    target/site/jacoco/; the CI reads jacoco.xml for the coverage rules on new code and on the
+                    total, see docs/developer-guide/ci-checks.md.
+                -->
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>io/github/yattapaul/puffin/server/api/model/**</exclude>
+                        <exclude>io/github/yattapaul/puffin/server/PuffinServerApplication.class</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <!--
+                        append=false: each test run replaces the execution data of earlier builds instead of adding
+                        to it, so a build without clean reports only what its own tests cover.
+                    -->
+                    <execution>
+                        <id>prepare-agent-unit-tests</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                        <configuration>
+                            <append>false</append>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>prepare-agent-integration-tests</id>
+                        <goals>
+                            <goal>prepare-agent-integration</goal>
+                        </goals>
+                        <configuration>
+                            <append>false</append>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>merge-unit-and-integration-tests</id>
+                        <phase>post-integration-test</phase>
+                        <goals>
+                            <goal>merge</goal>
+                        </goals>
+                        <configuration>
+                            <fileSets>
+                                <fileSet>
+                                    <directory>${project.build.directory}</directory>
+                                    <includes>
+                                        <include>jacoco.exec</include>
+                                        <include>jacoco-it.exec</include>
+                                    </includes>
+                                </fileSet>
+                            </fileSets>
+                            <destFile>${project.build.directory}/jacoco-merged.exec</destFile>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>post-integration-test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <dataFile>${project.build.directory}/jacoco-merged.exec</dataFile>
+                            <outputDirectory>${project.reporting.outputDirectory}/jacoco</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!--
+                            The list of security-critical packages (AW-6): each of these packages and each of their
+                            subpackages needs at least 90 % branch coverage and 90 % line coverage (E-73), or the
+                            build fails. Keep the list in docs/developer-guide/ci-checks.md in step.
+                        -->
+                        <id>check-security-critical-packages</id>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <dataFile>${project.build.directory}/jacoco-merged.exec</dataFile>
+                            <rules>
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes>
+                                        <include>io.github.yattapaul.puffin.server.auth</include>
+                                        <include>io.github.yattapaul.puffin.server.auth.*</include>
+                                        <include>io.github.yattapaul.puffin.server.crypto</include>
+                                        <include>io.github.yattapaul.puffin.server.crypto.*</include>
+                                        <include>io.github.yattapaul.puffin.server.mail</include>
+                                        <include>io.github.yattapaul.puffin.server.mail.*</include>
+                                    </includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

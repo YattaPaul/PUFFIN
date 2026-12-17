@@ -38,7 +38,7 @@ The technical documentation is in [`docs/`](docs/):
 - [Cross-cutting concepts](docs/concepts/)
 - [Configuration reference](docs/configuration/)
 - [Data model](docs/data-model/)
-- [Developer guide](docs/developer-guide/): environment, build and test, conventions
+- [Developer guide](docs/developer-guide/): environment, build and test, conventions, CI checks
 
 The API is documented by its specification, [`api/openapi.yaml`](api/openapi.yaml).
 

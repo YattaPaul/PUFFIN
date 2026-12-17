@@ -13,20 +13,20 @@ Set up your machine first, see [Environment](environment.md).
 This runs, in this order:
 
 1. **API specification** (`api/`): validates `api/openapi.yaml`.
-2. **Admin SPA** (`admin-spa/`): `npm ci`, generates the TypeScript API client, builds the application and runs its tests with Vitest.
-3. **Server** (`server/`): generates the API interfaces from the specification, compiles, runs the unit tests, builds the server package and runs the integration tests.
+2. **Admin SPA** (`admin-spa/`): `npm ci`, generates the TypeScript API client, builds the application and runs its tests with Vitest, which also measures their coverage.
+3. **Server** (`server/`): generates the API interfaces from the specification, compiles, runs the unit tests, builds the server package, runs the integration tests, writes the coverage report and checks the branch and line coverage of the security-critical packages.
 
 The result is `server/target/puffin-server-<version>.jar`, with the admin SPA inside.
 
-Generated code is not committed. Maven writes the server interfaces to `server/target/generated-sources/openapi`, npm writes the TypeScript clients to `admin-spa/src/generated/api` and `webclient/src/generated/api`.
+Generated code is not committed. Maven writes the server interfaces to `server/target/generated-sources/openapi`, npm writes the TypeScript clients to `admin-spa/src/generated/api` and `webclient/src/generated/api`. The npm scripts run the OpenAPI Generator from a jar that they download once to `~/.cache/openapi-generator-cli`, outside `node_modules`, so `npm ci` does not delete it.
 
 ### Unit tests and integration tests
 
-| Kind              | Naming      | Run by                                                                   | Needs                                                              |
-| ----------------- | ----------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| Unit tests        | `*Test`     | Surefire, in phase `test`                                                | Nothing besides the build                                          |
-| Admin SPA tests   | `*.spec.ts` | Vitest, in phase `test`                                                  | Nothing besides the build                                          |
-| Integration tests | `*IT`       | Failsafe, in phase `integration-test`, after the server package is built | A running Docker daemon; they start PostgreSQL with Testcontainers |
+| Kind              | Naming      | Run by                                                                   | Needs                                                                 |
+| ----------------- | ----------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Unit tests        | `*Test`     | Surefire, in phase `test`                                                | Nothing besides the build                                             |
+| Admin SPA tests   | `*.spec.ts` | Vitest, in phase `test`                                                  | Nothing besides the build                                             |
+| Integration tests | `*IT`       | Failsafe, in phase `integration-test`, after the server package is built | A running Docker daemon; they start PostgreSQL 18 with Testcontainers |
 
 Skipping tests:
 
@@ -34,6 +34,16 @@ Skipping tests:
 - **`-DskipITs` skips only the integration tests**, for example on a machine without Docker: `./mvnw verify -DskipITs`.
 - Both together skip all tests: `./mvnw verify -DskipTests -DskipITs`.
 - `./mvnw package -DskipTests` builds the server package without any test, because Maven stops before the integration tests.
+
+The integration tests run against PostgreSQL 18, the newest supported version. To run them against another supported version (16 to 18, E-64), set its major version:
+
+```bash
+./mvnw verify -Dpuffin.it.postgres.version=16
+```
+
+### Coverage
+
+The build measures the coverage of the tests that ran: JaCoCo for the server, unit and integration tests together, and Vitest for the admin SPA. Each run of the server's unit or integration tests replaces their coverage data from the previous build, so a removed test shows in the next build, also without `clean`. Tests that a build skips (`-DskipTests`, `-DskipITs`) keep their data from the previous build, and the report and the rule for security-critical packages use it. Without any data from the integration tests, for example with `./mvnw clean verify -DskipITs`, the server's coverage is lower than in the CI, so the rule for security-critical packages can fail locally although it passes there. `./mvnw clean verify` measures the same way as the CI. The reports, the coverage rules and the list of security-critical packages are described in [CI checks](ci-checks.md#coverage-rules).
 
 ## Web client
 
@@ -44,7 +54,7 @@ npm run build
 npm test -- --watch=false
 ```
 
-`npm run build` fails if the build output contains a fixed server address such as `https://host`, `//host`, `host:port` or `IP:port`. `npm test` also runs the tests of this check (`scripts/*.test.mjs`).
+`npm run build` fails if the build output contains a fixed server address such as `https://host`, `//host`, `host:port` or `IP:port`. `npm test` writes a coverage report to `coverage/webclient/` and also runs the tests of this check (`scripts/*.test.mjs`).
 
 The generated API client of the web client uses the relative path `/api/v1`, so it calls the server on the web client's own address. Setting a different server address at runtime, when the web client container starts, is planned but not built yet.
 
