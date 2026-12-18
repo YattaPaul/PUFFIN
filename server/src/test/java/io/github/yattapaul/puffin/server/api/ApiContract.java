@@ -22,8 +22,9 @@ import com.atlassian.oai.validator.report.ValidationReport;
 
 /**
  * Contract check of the API (E-32): checks a request and the server's response against the API specification,
- * {@code api/openapi.yaml}. The specification must define the operation, the response status, its content type
- * and its headers, and the body must match the schema, without fields that the schema does not define.
+ * {@code api/openapi.yaml}. The specification must define the operation, the response status and its content
+ * type, and the body must match the schema, without fields that the schema does not define. Response headers that
+ * the specification does not define are not checked.
  * <p>
  * The contract test of each operation runs its exchanges through {@link #violations}, so any difference between
  * what the server does and what the specification says fails the build.
