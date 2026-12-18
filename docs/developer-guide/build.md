@@ -85,6 +85,7 @@ The generated API client of the web client uses the relative path `/api/v1`, so 
 4. Check that it runs:
 
    - Health: `curl http://localhost:8080/actuator/health` answers with `"status":"UP"`
+   - Version: `curl http://localhost:8080/api/v1/version` answers with `{"serverVersion":"0.1.0-SNAPSHOT","apiVersions":["v1"],"specVersion":"1.0.0"}`
    - Admin SPA: <http://localhost:8080/admin/>
 
 To work on a user interface with live reload, start the Angular dev server in its directory with `npm start`. The web client then runs on <http://localhost:4200/>, the admin SPA on <http://localhost:4200/admin/>.

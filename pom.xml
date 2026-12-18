@@ -30,6 +30,7 @@
         <openapi-generator.version>7.28.0</openapi-generator.version>
         <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+        <openapi-request-validator.version>3.0.0</openapi-request-validator.version>
     </properties>
 
     <dependencyManagement>
@@ -43,6 +44,11 @@
                 <groupId>io.github.yattapaul.puffin</groupId>
                 <artifactId>puffin-admin-spa</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.atlassian.oai</groupId>
+                <artifactId>openapi-request-validator-core</artifactId>
+                <version>${openapi-request-validator.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

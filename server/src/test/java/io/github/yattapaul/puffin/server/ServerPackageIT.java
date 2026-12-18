@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.Properties;
 import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
@@ -13,11 +14,16 @@ import java.util.jar.JarInputStream;
 
 import org.junit.jupiter.api.Test;
 
-/** Checks the server package that the build produces: it contains the admin SPA (E-31). */
+/**
+ * Checks the server package that the build produces: it contains the admin SPA (E-31) and the build information
+ * from which the server reports its version (E-32).
+ */
 class ServerPackageIT {
 
     private static final String SERVER_JAR_PROPERTY = "puffin.server.jar";
+    private static final String SERVER_VERSION_PROPERTY = "puffin.server.version";
     private static final String INDEX_HTML = "static/admin/index.html";
+    private static final String BUILD_INFO = "META-INF/build-info.properties";
 
     @Test
     void serverPackageContainsTheAdminSpa() throws IOException {
@@ -35,6 +41,21 @@ class ServerPackageIT {
 
         assertThat(files).contains(INDEX_HTML).anyMatch(name -> name.matches("static/admin/main-[^/]+\\.js"));
         assertThat(indexHtml).contains("<base href=\"/admin/\">", "<app-root");
+    }
+
+    @Test
+    void serverPackageHoldsTheServerVersion() throws IOException {
+        var buildInfo = new Properties();
+        try (var serverJar = new JarFile(serverJarPath().toFile())) {
+            JarEntry entry = serverJar.getJarEntry(BUILD_INFO);
+            assertThat(entry).as(BUILD_INFO + " in " + serverJar.getName()).isNotNull();
+            try (var in = serverJar.getInputStream(entry)) {
+                buildInfo.load(in);
+            }
+        }
+
+        assertThat(buildInfo.getProperty("build.version")).isEqualTo(System.getProperty(SERVER_VERSION_PROPERTY))
+                .isNotNull();
     }
 
     private static Path serverJarPath() {

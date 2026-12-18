@@ -88,6 +88,12 @@
             <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <!-- Checks responses against the API specification in the contract tests (E-32). -->
+            <groupId>com.atlassian.oai</groupId>
+            <artifactId>openapi-request-validator-core</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -160,12 +166,22 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <!-- META-INF/build-info.properties: the server reports its version from it (E-32). -->
+                        <id>build-info</id>
+                        <goals>
+                            <goal>build-info</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
                     <systemPropertyVariables>
                         <puffin.server.jar>${project.build.directory}/${project.build.finalName}.jar</puffin.server.jar>
+                        <puffin.server.version>${project.version}</puffin.server.version>
                         <puffin.it.postgres.version>${puffin.it.postgres.version}</puffin.it.postgres.version>
                     </systemPropertyVariables>
                 </configuration>

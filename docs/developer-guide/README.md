@@ -7,6 +7,7 @@ How to set up a machine, build and test Puffin, and the conventions for code, co
 | [Environment](environment.md)       | Tools and versions, setup on a local machine and in a Claude Code cloud session                      |
 | [Build and test](build.md)          | Building with Maven and npm, unit and integration tests, skipping tests, running the server locally  |
 | [Conventions](conventions.md)       | Language, branches, commits, pull requests, changing the API, documentation                          |
+| [API guideline](api-guideline.md)   | Versions of the API, compatible and incompatible changes                                             |
 | [CI checks](ci-checks.md)           | Checks on every pull request, coverage rules, security-critical packages, running the checks locally |
 | [Review and merge](review.md)       | How the reviewer subagent checks each pull request, correcting in rounds, who merges, Jira           |
 | [Scenario tests](scenario-tests.md) | End-to-end tests of the most important functions. Not written yet.                                   |
