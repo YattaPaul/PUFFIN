@@ -21,7 +21,7 @@ import io.github.yattapaul.puffin.server.api.testmodel.SerializationTestModel;
  * a value is sent as {@code null}. The test model comes from {@code src/test/openapi/test-models.yaml} and is
  * generated with the same settings as the API models.
  */
-@WebMvcTest
+@WebMvcTest(GeneratedModelSerializationTest.TestModelController.class)
 @Import(GeneratedModelSerializationTest.TestModelController.class)
 class GeneratedModelSerializationTest {
 
