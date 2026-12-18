@@ -56,10 +56,14 @@ Do not add a summary, reasons or hints at what to check: the reviewer is meant t
 
 For a security-critical change, round 1 has two reviewers, started in parallel: one as above and one with `PR <N>, round 1, focus: security`. A change is security-critical if it touches a [security-critical package](ci-checks.md#security-critical-packages) or the ticket has the label `security`. From round 2 on, one reviewer checks.
 
-The reviewer answers with its verdict, the link to its comment, the commit it reviewed and the path of its worktree. Remove the worktree after the round:
+The reviewer answers with its verdict, the link to its comment, the commit it reviewed and the path of its worktree. Claude Code removes neither the worktree nor the local branch it created with it, `worktree-` followed by the name of the worktree's directory, for example `worktree-agent-<id>` for `.claude/worktrees/agent-<id>`. The reviewer works on a detached head, so the branch holds none of its work. Remove both after the round:
 
 ```bash
 git worktree remove --force <path>
+```
+
+```bash
+git branch -D "worktree-$(basename <path>)"
 ```
 
 ### 3. Correct and answer
