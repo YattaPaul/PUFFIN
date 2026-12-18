@@ -36,7 +36,7 @@ The web client is built and tested with npm on its own:
 cd webclient
 npm ci
 npm run build
-npm run test:ci
+npm test -- --watch=false
 ```
 
 How to skip tests, run the server locally and change the API is described in the [developer guide](docs/developer-guide/).
