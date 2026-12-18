@@ -43,7 +43,7 @@ git fetch origin main "pull/<N>/head" && git checkout --detach <sha> && git stat
 git rev-parse HEAD origin/main && git merge-base --is-ancestor origin/main HEAD && echo "up to date with main"
 ```
 
-`git status --short` must print nothing. If the head of the pull request changes during your review, finish with the commit you started on and say so.
+`git status --short` must print nothing. If the head of the pull request changes during your review, finish the review with the commit you started on and say so in your comment.
 
 Set up the environment as the pull request's `docs/developer-guide/environment.md` describes, in a Claude Code cloud session with its section for cloud sessions. Check each step instead of assuming it: the worker may already have installed Java 25 or started the Docker daemon, or not.
 
