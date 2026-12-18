@@ -13,7 +13,8 @@
     "watch": "ng build --watch --configuration development",
     "pretest": "npm run generate:api",
     "test": "ng test",
-    "posttest": "node --test scripts/*.test.mjs"
+    "posttest": "node --test scripts/*.test.mjs",
+    "test:image": "node --test docker/image.test.mjs"
   },
   "private": true,
   "engines": {
