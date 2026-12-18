@@ -56,7 +56,21 @@ npm test -- --watch=false
 
 `npm run build` fails if the build output contains a fixed server address such as `https://host`, `//host`, `host:port` or `IP:port`. `npm test` writes a coverage report to `coverage/webclient/` and also runs the tests of this check (`scripts/*.test.mjs`).
 
-The generated API client of the web client uses the relative path `/api/v1`, so it calls the server on the web client's own address. Setting a different server address at runtime, when the web client container starts, is planned but not built yet.
+The server address is not part of the build. When the web client starts in the browser, it reads `config.json` next to its `index.html` (`src/app/runtime-config.ts`). With a `serverUrl` there, it calls the API under that address; without one, under `/api/v1` on its own address. `public/config.json` is empty, so `npm start` and a plain `npm run build` call the API on the web client's own address.
+
+### Container image
+
+The image serves the build output with nginx as an unprivileged user (`Dockerfile`, `docker/`). When the container starts, `docker/40-puffin-runtime-config.sh` writes `config.json` and the Content-Security-Policy from `PUFFIN_SERVER_URL`. Build the web client first; the image takes `dist/webclient/browser/` as it is:
+
+```bash
+cd webclient
+npm run build
+docker build --tag puffin-webclient:dev .
+```
+
+How to run it and its settings are described in the [configuration reference](../configuration/#web-client).
+
+`npm run test:image` builds the image from the current build output and tests it with Docker (`docker/image.test.mjs`): `config.json` and the Content-Security-Policy with and without `PUFFIN_SERVER_URL`, the security headers on every kind of response, nginx without root rights, and that an invalid server address stops the container. It needs `npm run build` before and a running Docker daemon.
 
 ## Run the server locally
 
