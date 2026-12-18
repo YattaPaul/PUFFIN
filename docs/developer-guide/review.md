@@ -80,7 +80,22 @@ After round 3, the product owner merges:
 The worker merges itself only if all of these hold:
 
 1. Round 1 or 2 approved the pull request.
-2. None of the following cases applies: a migration, a security-critical package, an incompatible API change, a changed scenario test, or a change to `.github/`, `.claude/` or the coverage rules (E-74). How each case is recognised is listed in [section 3.6 of the review rules](../../.claude/review/rules.md#36-merge-classification). Check the changed files yourself, with `git fetch origin main && git diff --name-only origin/main...<sha>`, and compare with the reviewer's merge classification. If either of you finds a case, the product owner merges.
+2. None of the following cases applies: a migration, a security-critical package, an incompatible API change, a changed scenario test, or a change to `.github/`, `.claude/` or the coverage rules (E-74). How each case is recognised is listed in [section 3.6 of the review rules](../../.claude/review/rules.md#36-merge-classification). Check the changed files yourself and compare with the reviewer's merge classification. If either of you finds a case, or you are in doubt, the product owner merges.
+
+   ```bash
+   git fetch origin main && git diff --name-only origin/main...<sha>
+   ```
+
+   The coverage rules are a case by their effect: the pull request changes how test coverage is measured or enforced, wherever that is set. Every change to a `pom.xml`, to `.mvn/`, to an `angular.json` or to a `package.json` needs a look at its diff: if it changes JaCoCo (as plugin, in `pluginManagement` or as a property `jacoco.*`), anything under `.mvn/`, the `coverage…` options or the `test` scripts, the product owner merges. The second command lists these files, the third shows their changes:
+
+   ```bash
+   git diff --name-only origin/main...<sha> -- '*pom.xml' .mvn/ '*angular.json' '*package.json'
+   ```
+
+   ```bash
+   git diff origin/main...<sha> -- '*pom.xml' .mvn/ '*angular.json' '*package.json'
+   ```
+
 3. The head of the pull request is the commit the reviewer approved, or that commit brought up to date with `main` without conflicts (see below).
 4. All required [CI checks](ci-checks.md) are green on the head of the pull request:
 
