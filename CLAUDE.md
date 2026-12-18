@@ -8,7 +8,9 @@ Puffin is planned in Confluence (space `PUFFIN`) and Jira (project `PUFFIN`). Bo
 
 - **Confluence page "Arbeitsweise"** and its subpages: how tickets, versions, branches, tests, reviews and acceptance work (the rules AW-n).
 - **Confluence page "Entscheidungen"**: every decision E-xx with its reasons. Read the decisions your ticket refers to.
-- **The Jira ticket**: goal, acceptance criteria (AK-n) and what is out of scope.
+- **The Jira ticket**: goal, acceptance criteria (AK-n) and what is out of scope, and in its comments the classification of hints, decisions and test instructions.
+
+Paul starts an implementation session with nothing but `Setze PUFFIN-n um.`, so everything else is in the ticket. The prompt stays this short because Claude Code passes the user's most recent message on to every reviewer as background (see `docs/developer-guide/review.md`).
 
 Planning stays in Confluence and Jira (E-58). Do not record decisions, open questions or new tickets yourself, and do not change ticket descriptions. Report them to Paul with a proposal and the reasons. An implementation session moves its own story through the Jira workflow and comments the evidence for each acceptance criterion.
 
