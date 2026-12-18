@@ -100,10 +100,10 @@ The worker merges itself only if all of these hold:
 4. All required [CI checks](ci-checks.md) are green on the head of the pull request:
 
    ```bash
-   gh api "repos/YattaPaul/PUFFIN/commits/<sha>/check-runs?per_page=100" --jq '.check_runs[] | {name, status, conclusion}'
+   gh api "repos/YattaPaul/PUFFIN/commits/<sha>/check-runs?per_page=100" --jq '.check_runs | group_by(.name) | map(max_by(.id)) | .[] | {name, status, conclusion, html_url}'
    ```
 
-   A check that failed for a cause outside the pull request, for example HTTP 429 from Maven Central, may be run again with `gh api -X POST repos/YattaPaul/PUFFIN/actions/runs/<run id>/rerun-failed-jobs`. A check that failed because of the pull request needs a correction and therefore a new round.
+   The command shows only the newest run of each check; an older run that a newer one replaced, for example a `PR title` run cancelled after the title was edited, does not count. A check that failed for a cause outside the pull request, for example HTTP 429 from Maven Central, may be run again with `gh api -X POST repos/YattaPaul/PUFFIN/actions/runs/<run id>/rerun-failed-jobs`; the run ID is the number after `/actions/runs/` in `html_url`. A check that failed because of the pull request needs a correction and therefore a new round.
 
 **Branch behind `main`:** `main` only accepts a branch that is up to date with it. If `main` has moved since the review, merge it into the branch:
 

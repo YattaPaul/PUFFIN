@@ -66,8 +66,10 @@ Check also that the change does only what the AKs and the ticket ask for. Anythi
 The required checks are listed in `docs/developer-guide/ci-checks.md`. Read their results for `<sha>`:
 
 ```bash
-gh api "repos/YattaPaul/PUFFIN/commits/<sha>/check-runs?per_page=100" --jq '.check_runs[] | {name, status, conclusion, html_url}'
+gh api "repos/YattaPaul/PUFFIN/commits/<sha>/check-runs?per_page=100" --jq '.check_runs | group_by(.name) | map(max_by(.id)) | .[] | {name, status, conclusion, html_url}'
 ```
+
+The command shows only the newest run of each check. An older run that a newer one replaced, for example a `PR title` run cancelled after the title was edited, does not count.
 
 Look at them after your own build. While checks are still running, check again every two minutes for up to 30 minutes. If one is still running then, say so; the worker checks it before the merge.
 
