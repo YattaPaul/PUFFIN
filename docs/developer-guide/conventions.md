@@ -58,6 +58,7 @@ The build fails as long as the code does not match the specification:
 - An API interface without a controller fails `GeneratedApiImplementationTest`.
 - A controller of an API that was removed from the specification does not compile, also without `clean`: the generator deletes its previous output first. `GeneratedApiMatchesSpecificationTest` fails if generated code is left over from an older specification.
 - Client code that uses a changed or removed part of the API does not compile, also without `clean`: `npm run generate:api` deletes `src/generated/api` before it generates the client again.
+- A response that differs from the specification fails the contract test of its operation: a status, content type or header that the specification does not define for the operation, a required field that is missing, a field of another type or format, or a field that the specification does not define. Every operation needs such a test, which runs its responses through `ApiContract` (in `server/src/test/java`), for example `VersionControllerTest`. Nothing checks automatically that the test exists; the review does.
 
 **Mark every method of a controller that implements a generated API interface with `@Override`.** If an operation is removed from the specification, its method disappears from the generated interface. With `@Override`, the controller method then no longer compiles. Without it, the method compiles as a plain method without a mapping and stays in the code unnoticed. Nothing checks this automatically; the review does. For example, with an interface `ServerInfoApi` generated from an operation `getServerInfo`:
 
@@ -74,7 +75,7 @@ class ServerInfoController implements ServerInfoApi {
 
 In JSON responses, an optional field without a value is left out, not sent as `null` (E-66). There are two exceptions (E-68): an optional list or map without entries is sent as `[]` or `{}`, and a field marked `nullable` in the specification is sent as `null`. `GeneratedModelSerializationTest` checks this with a test model generated with the same settings.
 
-An incompatible API change needs a new major version of the specification and a new path, such as `/api/v2` (E-60: the specification has its own version, starting at 1.0.0, and its major version is the version in the path). What counts as incompatible will be defined by binding rules (E-32).
+Which changes are compatible, how the specification is versioned and what an incompatible change needs is set out in the [API guideline](api-guideline.md) (E-32). In short: an incompatible change needs a new major version of the specification and a new path, such as `/api/v2` (E-60: the specification has its own version, starting at 1.0.0, and its major version is the version in the path).
 
 ## Documentation
 

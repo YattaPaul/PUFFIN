@@ -19,11 +19,25 @@ This page describes topics that span several building blocks of the [architectur
 
 ## API contract
 
-Will cover: how the API is specified, versioned and kept compatible with older clients.
+The API is written down first, in the OpenAPI specification [`api/openapi.yaml`](../../api/openapi.yaml), in OpenAPI 3.0.3 (E-63). The server interfaces and the TypeScript clients are generated from it (E-34), and contract tests make the build fail if the server answers differently from it (E-32). Optional fields without a value are left out of responses, with exceptions for empty lists and maps and for `nullable` fields (E-66, E-68).
 
-Already decided: the API is versioned in its path (`/api/v1`), the server reports its version and the API versions it supports, and clients check them when they start (E-32). The specification uses OpenAPI 3.0.3 (E-63). Optional fields without a value are left out of responses, with exceptions for empty lists and maps and for `nullable` fields (E-66, E-68).
+**Versions.** The specification has its own version, which started at 1.0.0, and its major version is the version in the path, `/api/v1` (E-60). A compatible change raises the minor version; an incompatible change raises the major version and leads to a new path. Which changes are compatible is set out in the [API guideline](../developer-guide/api-guideline.md).
 
-How to change the API today is described in the developer guide, under [Changing the API](../developer-guide/conventions.md#changing-the-api).
+**Version endpoint.** Server and clients are installed separately, and their versions may be combined (E-30). So that a client can detect an incompatible server before it uses the API, the server reports its versions under `GET /api/v1/version`, which needs no sign-in (E-32):
+
+```json
+{ "serverVersion": "0.1.0-SNAPSHOT", "apiVersions": ["v1"], "specVersion": "1.0.0" }
+```
+
+| Field           | Content                                                                                                                                                                      |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `serverVersion` | Version of the server package, in Semantic Versioning. The build writes it into the package, in `META-INF/build-info.properties`.                                            |
+| `apiVersions`   | The major versions of the API that the server supports, written as in the path: `v1` for `/api/v1`. A client checks that the version it was built for is in the list.        |
+| `specVersion`   | Version of the specification that the server implements, its `info.version`. Within one major version, it shows which minor version, and so which additions, the server has. |
+
+The endpoint is public, so the answer holds these three versions and nothing else about the server, such as library versions or the build host. Clients check the versions when they start and show a clear notice if the server is not compatible (E-32); the check in the web client is planned.
+
+How to change the API is described in the developer guide, under [Changing the API](../developer-guide/conventions.md#changing-the-api).
 
 ## Accounts
 
