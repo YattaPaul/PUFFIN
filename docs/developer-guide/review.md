@@ -56,7 +56,7 @@ git worktree remove --force <path>
 
 ### 3. Correct and answer
 
-Read the review comment in the pull request, not only the reviewer's short answer.
+Read the review comment in the pull request, not only the reviewer's short answer. In round 1 of a security-critical change, with two reviewers, the round counts as approved only if both approve; otherwise answer the findings of both comments in one answer for round 1.
 
 - **"freigegeben":** continue with [Merge](#5-merge).
 - **"Änderungen nötig":**

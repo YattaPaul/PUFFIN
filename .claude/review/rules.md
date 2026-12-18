@@ -141,6 +141,8 @@ Each finding has: ID and short title, file and line, evidence (how you reproduce
 - **freigegeben:** no blocking finding is open, from this round or an earlier one. Hints do not prevent an approval.
 - **Änderungen nötig:** at least one blocking finding is open.
 
+In round 1 of a security-critical change, two reviewers check. Your verdict covers only your own review; the round counts as approved only if both reviewers approve. From round 2 on, check the findings of both comments of round 1.
+
 ## 6. The comment
 
 Write the comment in German, like Jira, Confluence and the earlier reviews. Ticket keys, IDs, file names, commands and output stay as they are. Use this structure and leave out sections that are empty, except the verdict, the table of AKs, the merge classification and the checklist:
