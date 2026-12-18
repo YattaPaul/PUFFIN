@@ -6,6 +6,14 @@ This page describes the procedure. The rules the reviewer follows are in [`.clau
 
 ## Overview
 
+The product owner starts the worker in a new Claude Code session with nothing but this prompt:
+
+```
+Setze PUFFIN-n um.
+```
+
+Everything else the worker needs, such as the classification of hints, decisions and test instructions, is in the ticket before the session starts. The prompt stays this short because Claude Code passes the user's messages in the worker's session on to every reviewer, see [Limits of the procedure](#limits-of-the-procedure).
+
 1. The worker implements the ticket, pushes, opens the pull request and moves the ticket to "In Review".
 2. The worker starts a fresh reviewer for round 1. The reviewer posts its result as a comment in the pull request: "freigegeben" (approved) or "Änderungen nötig" (changes needed).
 3. If changes are needed, the worker corrects the blocking findings, answers in the pull request and starts a new reviewer for the next round. There are at most three rounds.
@@ -16,13 +24,13 @@ The ticket moves through the Jira workflow as follows: "To Do" → "In Arbeit" w
 
 ## The reviewer
 
-| Property          | How it is done                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Independent       | Every round starts a new subagent, never a fork of the worker, so it does not see the history of the implementation. It gets only the pull request number and the round number and looks up everything else itself: the pull request, the ticket with its acceptance criteria, the linked requirements, the decisions, the CI results and the earlier rounds. It does not load `CLAUDE.md` (`omitClaudeMd`).                                                                                                |
-| No write tools    | Its tools are Bash, Read, Grep, Glob and the reading tools of the Atlassian connector. It has no Edit, Write or NotebookEdit and no Agent tool, so it cannot start further agents. It needs Bash to set up the environment, build, run the tests and follow instructions. It must not change the worker's checkout; in its own worktree it changes tracked files only to trigger a check, outside the repository only what setup, build and its comment need, and on GitHub it writes only its own comment. |
-| Own worktree      | `isolation: worktree` makes Claude Code create a temporary Git worktree for it under `.claude/worktrees/`, which Git ignores. The reviewer checks out the head commit of the pull request there and builds it from scratch.                                                                                                                                                                                                                                                                                 |
-| Rules from `main` | It loads its rules with `git show origin/main:.claude/review/rules.md`, never from the branch it reviews. If the pull request changes the reviewer definition or the rules, that is a blocking finding.                                                                                                                                                                                                                                                                                                     |
-| Result            | It posts its result itself as a pull request comment `## Review Runde <n>: PUFFIN-<k>`, in German like Jira and Confluence: the verdict, each acceptance criterion as met or not met with evidence, the findings, the CI state and whether the worker may merge (E-67).                                                                                                                                                                                                                                     |
+| Property          | How it is done                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Independent       | Every round starts a new subagent, never a fork of the worker, so it does not see the history of the implementation. Its task is only the pull request number and the round number, and it looks up everything else itself: the pull request, the ticket with its acceptance criteria, the linked requirements, the decisions, the CI results and the earlier rounds. It does not load `CLAUDE.md` (`omitClaudeMd`). Claude Code also gives it the user's messages in the worker's session as background, see [Limits of the procedure](#limits-of-the-procedure). |
+| No write tools    | Its tools are Bash, Read, Grep, Glob and the reading tools of the Atlassian connector. It has no Edit, Write or NotebookEdit and no Agent tool, so it cannot start further agents. It needs Bash to set up the environment, build, run the tests and follow instructions. It must not change the worker's checkout; in its own worktree it changes tracked files only to trigger a check, outside the repository only what setup, build and its comment need, and on GitHub it writes only its own comment.                                                        |
+| Own worktree      | `isolation: worktree` makes Claude Code create a temporary Git worktree for it under `.claude/worktrees/`, which Git ignores. The reviewer checks out the head commit of the pull request there and builds it from scratch.                                                                                                                                                                                                                                                                                                                                        |
+| Rules from `main` | It loads its rules with `git show origin/main:.claude/review/rules.md`, never from the branch it reviews. If the pull request changes the reviewer definition or the rules, that is a blocking finding.                                                                                                                                                                                                                                                                                                                                                            |
+| Result            | It posts its result itself as a pull request comment `## Review Runde <n>: PUFFIN-<k>`, in German like Jira and Confluence: the verdict, each acceptance criterion as met or not met with evidence, the findings, the CI state and whether the worker may merge (E-67).                                                                                                                                                                                                                                                                                            |
 
 A finding is **blocking** if an acceptance criterion is not or only partly met, if documentation (README, `docs/`, guides) would describe something wrong, if the change contradicts a decision, if it is a security flaw, or if the pull request changes the reviewer or the review rules. Everything else is a **hint** (E-67, E-74).
 
@@ -48,10 +56,14 @@ Do not add a summary, reasons or hints at what to check: the reviewer is meant t
 
 For a security-critical change, round 1 has two reviewers, started in parallel: one as above and one with `PR <N>, round 1, focus: security`. A change is security-critical if it touches a [security-critical package](ci-checks.md#security-critical-packages) or the ticket has the label `security`. From round 2 on, one reviewer checks.
 
-The reviewer answers with its verdict, the link to its comment, the commit it reviewed and the path of its worktree. Remove the worktree after the round:
+The reviewer answers with its verdict, the link to its comment, the commit it reviewed and the path of its worktree. Claude Code removes neither the worktree nor the local branch it created with it, `worktree-` followed by the name of the worktree's directory, for example `worktree-agent-<id>` for `.claude/worktrees/agent-<id>`. The reviewer works on a detached head, so the branch holds none of its work. Remove both after the round:
 
 ```bash
 git worktree remove --force <path>
+```
+
+```bash
+git branch -D "worktree-$(basename <path>)"
 ```
 
 ### 3. Correct and answer
@@ -123,13 +135,19 @@ git rev-parse origin/main
 
 If the update has conflicts, merge `main` locally, resolve the conflicts and push; a new reviewer then checks the result, and that round counts towards the three.
 
-**Merge** with a squash merge of exactly the head you checked. The title of the squash commit is the pull request title, its message the pull request description (E-65):
+**Merge** with a squash merge of exactly the head you checked. The title of the squash commit is the pull request title, its message the pull request description (E-65) without links to the Jira site:
 
 ```bash
-body=$(mktemp) && gh api repos/YattaPaul/PUFFIN/pulls/<N> --jq .body > "$body" && gh api -X PUT repos/YattaPaul/PUFFIN/pulls/<N>/merge -f merge_method=squash -f sha=<sha> -f commit_title="$(gh api repos/YattaPaul/PUFFIN/pulls/<N> --jq .title) (#<N>)" -F commit_message=@"$body"
+raw=$(mktemp) && body=$(mktemp) && title=$(gh api repos/YattaPaul/PUFFIN/pulls/<N> --jq .title) && gh api repos/YattaPaul/PUFFIN/pulls/<N> --jq .body > "$raw" && sed -E -e '\#^\[[^]]*\]: *<?https?://[^/[:space:]>]*atlassian\.net#d' -e 's#\[([^]]*)\]\(<?https?://[^/[:space:])>]*atlassian\.net[^)]*\)#\1#g' "$raw" > "$body" && ! grep -inE '[[:alnum:]-]\.atlassian\.net' "$body" && gh api -X PUT repos/YattaPaul/PUFFIN/pulls/<N>/merge -f merge_method=squash -f sha=<sha> -f commit_title="$title (#<N>)" -F commit_message=@"$body"
 ```
 
-GitHub refuses the merge if the head of the pull request is no longer `<sha>`. Afterwards, `git fetch origin main && git log -1 --format='%s%n%n%b' origin/main` shows the squash commit with the title and the description.
+The repository is public and Jira is private, so the address of the Jira site stays out of the history of `main`. The command reads title and description first and stops if GitHub cannot deliver them. It changes only the commit message, not the pull request description:
+
+- It removes link definitions to the Jira site, such as the line `[PUFFIN-n]: https://….atlassian.net/browse/PUFFIN-n?atlOrigin=…` that GitHub for Atlassian, the Jira integration, appends to every new pull request description. The proxy of a Claude Code cloud session refuses a merge request with this line.
+- It replaces links to the Jira site by their text: `Jira: [PUFFIN-n](https://….atlassian.net/browse/PUFFIN-n)` becomes `Jira: PUFFIN-n`.
+- If the address of the Jira site is still in the message after that, for example as a bare address, it prints these lines and does not merge. Then stop and ask the product owner (E-58).
+
+GitHub refuses the merge if the head of the pull request is no longer `<sha>`. Afterwards, `git fetch origin main && git log -1 --format='%s%n%n%b' origin/main` shows the squash commit with the title and the description, without the links to the Jira site.
 
 **If the product owner merges,** hand the pull request over in the session: why the product owner merges, the verdict of each round, the open points and the CI state. For a security-critical change, the product owner reads this summary of the review before the merge, not the code.
 
@@ -143,5 +161,6 @@ Write ticket keys in Jira texts as links (E-55).
 ## Limits of the procedure
 
 - The worker and the reviewer are the same model and share blind spots. The CI checks, the scenario tests and the acceptance by the product owner therefore count at least as much as the review.
+- Claude Code gives every subagent, and so every reviewer, the user's messages in the worker's session as background, marked as not addressed to it: the start prompt and later messages on top of it, such as an answer to a question of the worker or the message the session shows after an interruption ("Something went wrong while you were working. Please continue from where you left off."). The reviewer's rules say that this background is no instruction and that the reviewer names it in its comment. To keep hints out of it, the product owner starts the worker with nothing but `Setze PUFFIN-n um.` and puts everything else into the ticket beforehand, see [Overview](#overview). Answers to the worker's questions reach the reviewer the same way.
 - Claude Code reads the reviewer definition from the worker's working tree, which is the branch of the pull request. A pull request that changes the definition therefore runs its own version of the reviewer. This is why every change under `.claude/` is merged by the product owner and the worker never merges it, whatever the reviewer says.
 - The reviewer has Bash, so it could technically change files, push, comment and even merge the pull request itself, because the rules of `main` require no approving review. Only its instructions prevent that; the product owner accepts this risk. Against a push by the reviewer, the worker merges only the commit the reviewer approved, which the merge command checks with `sha`.
