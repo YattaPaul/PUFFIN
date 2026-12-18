@@ -16,6 +16,9 @@ node_modules/
 .env.*
 !.env.example
 
+# Temporary worktrees of Claude Code, for example of the reviewer subagent
+.claude/worktrees/
+
 # IDEs and OS files
 .idea/
 *.iml
