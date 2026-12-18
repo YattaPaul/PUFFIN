@@ -6,4 +6,58 @@ info:
 servers:
   # Relative on purpose: clients resolve it against the server address they are configured with.
   - url: /api/v1
-paths: {}
+tags:
+  - name: Version
+    description: Versions of the server and of its API, for clients to check compatibility.
+paths:
+  /version:
+    get:
+      tags:
+        - Version
+      operationId: getVersion
+      summary: Get the server version and the API versions it supports
+      description: >-
+        Tells a client which version of the server is running and which API versions it supports, so the client
+        can detect an incompatible server before it uses the rest of the API. Needs no sign-in. The answer holds
+        these versions only and nothing else about the server.
+      security: []
+      responses:
+        '200':
+          description: The versions of the server and of its API.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionInfo'
+components:
+  schemas:
+    VersionInfo:
+      type: object
+      required:
+        - serverVersion
+        - apiVersions
+        - specVersion
+      properties:
+        serverVersion:
+          type: string
+          description: Version of the server package, in Semantic Versioning 2.0.0.
+          # The pattern recommended on semver.org, with [0-9] instead of \d.
+          pattern: '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$'
+          example: 0.2.0
+        apiVersions:
+          type: array
+          description: >-
+            Major versions of the API that the server supports, each written as in the API's path: v1 stands for
+            /api/v1. A client checks that the version it was built for is in the list.
+          minItems: 1
+          items:
+            type: string
+            pattern: '^v[1-9][0-9]*$'
+          example:
+            - v1
+        specVersion:
+          type: string
+          description: >-
+            Version of this API specification that the server implements, in Semantic Versioning 2.0.0. Its major
+            version is the one in the path.
+          pattern: '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$'
+          example: 1.0.0
