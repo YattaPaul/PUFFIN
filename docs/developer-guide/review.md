@@ -136,7 +136,7 @@ GitHub refuses the merge if the head of the pull request is no longer `<sha>`. A
 ### 6. Jira
 
 - **Hints:** after the last review round, before the merge or the hand-over, put all hints of all rounds into one comment in the ticket, titled "Hinweise zur Einordnung": for each hint its ID, its round, one sentence and the link to the review comment. Then add the label `hinweise-offen`. Without hints there is neither comment nor label. Before the acceptance, the product owner and the planning session classify each hint as a follow-up ticket, an addition to an existing ticket, an open question or rejected with a reason, and remove the label (E-67).
-- **After the merge:** comment "Review bestanden nach n Runden" with the link to the pull request, together with the evidence for each acceptance criterion, and move the ticket to "In Abnahme". If round 3 did not approve, the comment says so and names the blocking findings that were corrected without a review. If the product owner merged, the worker does this once the product owner says the pull request is merged; otherwise the product owner does it.
+- **After the merge:** comment "Review bestanden nach n Runden" with the link to the pull request, together with the evidence for each acceptance criterion, and move the ticket to "In Abnahme". If round 3 did not approve, the comment says so and names the blocking findings that were corrected without a review. If the product owner merged, the worker does this once the product owner says that the pull request is merged. If the worker's session has ended by then, the product owner or the planning session does it.
 
 Write ticket keys in Jira texts as links (E-55).
 
