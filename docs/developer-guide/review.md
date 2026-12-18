@@ -86,14 +86,14 @@ The worker merges itself only if all of these hold:
    git fetch origin main && git diff --name-only origin/main...<sha>
    ```
 
-   The coverage rules are a case by their effect: the pull request changes how test coverage is measured or enforced, wherever that is set. Every change to a `pom.xml`, to `.mvn/`, to an `angular.json` or to a `package.json` needs a look at its diff: if it changes JaCoCo (as plugin, in `pluginManagement` or as a property `jacoco.*`), anything under `.mvn/`, the `coverage…` options or the `test` scripts, the product owner merges. The second command lists these files, the third shows their changes:
+   The coverage rules are a case by their effect: the pull request changes how test coverage is measured or enforced, wherever that is set. Every change to a `pom.xml`, to `.mvn/`, to the Maven wrapper scripts `mvnw` and `mvnw.cmd`, to an `angular.json` or to a `package.json` needs a look at its diff: if it changes JaCoCo (as plugin, in `pluginManagement` or as a property `jacoco.*`), anything under `.mvn/` or in the Maven wrapper scripts, the `coverage…` options or the `test` scripts, the product owner merges. The second command lists these files, the third shows their changes:
 
    ```bash
-   git diff --name-only origin/main...<sha> -- '*pom.xml' .mvn/ '*angular.json' '*package.json'
+   git diff --name-only origin/main...<sha> -- '*pom.xml' .mvn/ 'mvnw*' '*angular.json' '*package.json'
    ```
 
    ```bash
-   git diff origin/main...<sha> -- '*pom.xml' .mvn/ '*angular.json' '*package.json'
+   git diff origin/main...<sha> -- '*pom.xml' .mvn/ 'mvnw*' '*angular.json' '*package.json'
    ```
 
 3. The head of the pull request is the commit the reviewer approved, or that commit brought up to date with `main` without conflicts (see below).
