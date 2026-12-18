@@ -138,10 +138,10 @@ If the update has conflicts, merge `main` locally, resolve the conflicts and pus
 **Merge** with a squash merge of exactly the head you checked. The title of the squash commit is the pull request title, its message the pull request description (E-65) without links to the Jira site:
 
 ```bash
-body=$(mktemp) && gh api repos/YattaPaul/PUFFIN/pulls/<N> --jq .body | sed -E -e '\#^\[[^]]*\]: *<?https?://[^/[:space:]>]*atlassian\.net#d' -e 's#\[([^]]*)\]\(<?https?://[^/[:space:])>]*atlassian\.net[^)]*\)#\1#g' > "$body" && ! grep -inE '[[:alnum:]-]\.atlassian\.net' "$body" && gh api -X PUT repos/YattaPaul/PUFFIN/pulls/<N>/merge -f merge_method=squash -f sha=<sha> -f commit_title="$(gh api repos/YattaPaul/PUFFIN/pulls/<N> --jq .title) (#<N>)" -F commit_message=@"$body"
+raw=$(mktemp) && body=$(mktemp) && title=$(gh api repos/YattaPaul/PUFFIN/pulls/<N> --jq .title) && gh api repos/YattaPaul/PUFFIN/pulls/<N> --jq .body > "$raw" && sed -E -e '\#^\[[^]]*\]: *<?https?://[^/[:space:]>]*atlassian\.net#d' -e 's#\[([^]]*)\]\(<?https?://[^/[:space:])>]*atlassian\.net[^)]*\)#\1#g' "$raw" > "$body" && ! grep -inE '[[:alnum:]-]\.atlassian\.net' "$body" && gh api -X PUT repos/YattaPaul/PUFFIN/pulls/<N>/merge -f merge_method=squash -f sha=<sha> -f commit_title="$title (#<N>)" -F commit_message=@"$body"
 ```
 
-The repository is public and Jira is private, so the address of the Jira site stays out of the history of `main`. The command changes only the commit message, not the pull request description:
+The repository is public and Jira is private, so the address of the Jira site stays out of the history of `main`. The command reads title and description first and stops if GitHub cannot deliver them. It changes only the commit message, not the pull request description:
 
 - It removes link definitions to the Jira site, such as the line `[PUFFIN-n]: https://….atlassian.net/browse/PUFFIN-n?atlOrigin=…` that GitHub for Atlassian, the Jira integration, appends to every new pull request description. The proxy of a Claude Code cloud session refuses a merge request with this line.
 - It replaces links to the Jira site by their text: `Jira: [PUFFIN-n](https://….atlassian.net/browse/PUFFIN-n)` becomes `Jira: PUFFIN-n`.
