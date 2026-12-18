@@ -144,4 +144,4 @@ Write ticket keys in Jira texts as links (E-55).
 
 - The worker and the reviewer are the same model and share blind spots. The CI checks, the scenario tests and the acceptance by the product owner therefore count at least as much as the review.
 - Claude Code reads the reviewer definition from the worker's working tree, which is the branch of the pull request. A pull request that changes the definition therefore runs its own version of the reviewer. This is why every change under `.claude/` is merged by the product owner and the worker never merges it, whatever the reviewer says.
-- The reviewer has Bash, so it could technically change files and call GitHub. Its rules forbid it, and the worker merges only the commit the reviewer approved, which the merge command checks with `sha`.
+- The reviewer has Bash, so it could technically change files, push, comment and even merge the pull request itself, because the rules of `main` require no approving review. Only its instructions prevent that; the product owner accepts this risk. Against a push by the reviewer, the worker merges only the commit the reviewer approved, which the merge command checks with `sha`.

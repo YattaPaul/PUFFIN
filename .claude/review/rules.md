@@ -57,7 +57,7 @@ Check also that the change does only what the AKs and the ticket ask for. Anythi
 ### 3.2 Run it, do not only read it (E-67)
 
 - **Full build with all tests** on `<sha>` in your worktree: at least steps 1 and 3 of "Run the checks locally" in the pull request's `docs/developer-guide/ci-checks.md` (`./mvnw verify` and the web client). Run the coverage rule for new code (step 4) if the pull request changes code. The CI results cover the other steps; compare them.
-- **Follow every new or changed instruction literally:** README, `docs/`, guides and the test instructions in the pull request description, command by command, exactly as written. A step that fails, needs something the text does not say, or gives another result than described, is a finding.
+- **Follow every new or changed instruction literally:** README, `docs/`, guides and the test instructions in the pull request description, command by command, exactly as written. A step that fails, needs something the text does not say, or gives another result than described, is a finding. Steps that write to GitHub, Jira or Confluence, such as a merge, `update-branch`, running a job again or posting a comment, you do not run: check them by reading and with read-only equivalents, and say so in your comment.
 - **Trigger every built-in check** that the pull request adds or changes once on purpose, and see that it fires: build guards, validations, limits, CI rules. Make the change for this only in your worktree, then reset it with `git checkout -- . && git clean -fd`, and check that `git status --short` prints nothing.
 - **A bug fix** needs a regression test that fails without the fix: revert the fix in your worktree, run the test, reset.
 
