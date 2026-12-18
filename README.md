@@ -28,7 +28,18 @@ Set up Java 25, Node.js and Docker as described in [Environment](docs/developer-
 ./mvnw verify
 ```
 
-The result is `server/target/puffin-server-<version>.jar`, with the admin SPA inside. How to build the web client, skip tests, run the server locally and change the API is described in the [developer guide](docs/developer-guide/).
+The result is `server/target/puffin-server-<version>.jar`, with the admin SPA inside.
+
+The web client is built and tested with npm on its own:
+
+```bash
+cd webclient
+npm ci
+npm run build
+npm test -- --watch=false
+```
+
+How to skip tests, run the server locally and change the API is described in the [developer guide](docs/developer-guide/).
 
 ## Documentation
 
