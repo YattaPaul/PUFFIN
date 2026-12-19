@@ -26,7 +26,7 @@ PostgreSQL 16 to 18 is supported (E-64). On startup, the server brings the datab
 
 ### Web client on another address
 
-A browser lets a web client call an API on another origin, that is another scheme, host or port, only if the server allows it (CORS). If the web client and the API share one address, for example behind a reverse proxy that puts both under one domain, as recommended (E-33), leave `PUFFIN_CORS_ALLOWED_ORIGINS` unset.
+A browser lets a web client call an API on another origin, that is another scheme, host or port, only if the server allows it (CORS). If the web client and the API share one address, for example behind a reverse proxy that puts both under one domain, as recommended (E-33), leave `PUFFIN_CORS_ALLOWED_ORIGINS` unset. Behind a reverse proxy that terminates TLS, the server needs the setting for a trusted proxy, which is planned; without it, the server rejects requests that carry an `Origin` header of its own domain, which browsers send with every method except GET and HEAD.
 
 - Each entry is an address of scheme `http` or `https`, a host and, if needed, a port, as the browser shows it in its address bar, without path. Letter case, a trailing `/` and the default port (`:443` for `https`, `:80` for `http`) do not matter.
 - The server compares the addresses exactly: `https://chat.example.org` allows neither `https://www.chat.example.org` nor `http://chat.example.org`. There is no wildcard. List only web clients you trust: an allowed address may send the browser's credentials along, such as a session cookie.

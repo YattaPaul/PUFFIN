@@ -91,7 +91,7 @@ Each component is built once and the same artifact runs in every environment; di
 
 - **Server:** environment variables, read when the server starts.
 - **Web client:** environment variables of its container, read when the container starts. The container turns them into `config.json`, which the web client reads in the browser before anything else, and into the Content-Security-Policy. So the server address is not part of the build, and one image fits every operator (E-33). An invalid value stops the container.
-- **Web client and server on different addresses:** the server accepts cross-origin requests to the API only from the web client addresses it is configured with, never from any address (CORS, E-33). Under one domain, nothing needs to be configured.
+- **Web client and server on different addresses:** the server accepts cross-origin requests to the API only from the web client addresses it is configured with, never from any address (CORS, E-33). Under one domain, no web client address needs to be configured; behind a reverse proxy that terminates TLS, the server needs the setting for a trusted proxy, which is planned, see [Web client on another address](../configuration/#web-client-on-another-address).
 
 ## Database migrations
 
