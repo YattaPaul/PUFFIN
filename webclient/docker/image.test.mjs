@@ -201,6 +201,24 @@ describe('web client image with PUFFIN_SERVER_URL', () => {
   });
 });
 
+describe('web client image with host names that are not IP addresses', () => {
+  const hostNames = {
+    'http://localhost:8080': 'http://localhost:8080',
+    'https://puffin-2.example.org:8443/': 'https://puffin-2.example.org:8443',
+    'http://10.example.org': 'http://10.example.org',
+  };
+
+  for (const [address, serverUrl] of Object.entries(hostNames)) {
+    it(`writes ${serverUrl} into config.json for ${JSON.stringify(address)}`, async () => {
+      const webClient = await startWebClient({ PUFFIN_SERVER_URL: address });
+
+      const response = await fetch(`${webClient.url}/config.json`);
+
+      assert.deepEqual(await response.json(), { serverUrl });
+    });
+  }
+});
+
 describe('web client image with an invalid PUFFIN_SERVER_URL', () => {
   const invalidAddresses = [
     'chat.example.org',
@@ -213,6 +231,10 @@ describe('web client image with an invalid PUFFIN_SERVER_URL', () => {
     "https://chat.example.org; script-src 'unsafe-inline'",
     '"https://chat.example.org"',
     'https://chat.example.org\nadd_header X-Test 1;',
+    'http://[::1]:8080',
+    'http://127.0.0.1:8080',
+    'https://192.168.10.20',
+    'http://0x7f.1',
   ];
 
   for (const address of invalidAddresses) {

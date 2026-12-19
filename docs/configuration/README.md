@@ -37,15 +37,15 @@ A browser lets a web client call an API on another origin, that is another schem
 
 The web client is delivered as a container image with nginx (E-35). The container serves it on port 8080 and runs as an unprivileged user (UID 101), not as root.
 
-| Variable            | Default | Effect                                                                                                                                                                                                                             | Since |
-| ------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| `PUFFIN_SERVER_URL` | none    | Address of the Puffin server that the web client calls: scheme, host and, if needed, port, without path, for example `https://api.chat.example.org`. Without it, the web client calls the API on its own address, under `/api/v1`. | 0.1.0 |
+| Variable            | Default | Effect                                                                                                                                                                                                                                  | Since |
+| ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| `PUFFIN_SERVER_URL` | none    | Address of the Puffin server that the web client calls: scheme, host name and, if needed, port, without path, for example `https://api.chat.example.org`. Without it, the web client calls the API on its own address, under `/api/v1`. | 0.1.0 |
 
 When the container starts, it writes the address into `config.json`, which the web client reads when it loads in the browser, and into the Content-Security-Policy, which allows the browser to connect to that address. Another address only takes a restart of the container with another value, not a new image. The container's log names the address in use, for example `The web client calls the server at https://api.chat.example.org.`
 
 - **Without `PUFFIN_SERVER_URL`**, the web client calls `/api/v1` on its own address. A reverse proxy in front of it then has to forward `/api/` to the server; the web client's container answers `/api/` itself with status 404. Setting up the reverse proxy will be described in the installation guide, which is planned.
 - **With `PUFFIN_SERVER_URL`**, the address is the one the browser uses to reach the server, not one within a Docker network: the web client runs in the browser. The server has to allow the web client's address in `PUFFIN_CORS_ALLOWED_ORIGINS`, see [Web client on another address](#web-client-on-another-address).
-- **An invalid value** stops the container before nginx starts, with `PUFFIN_SERVER_URL is not a server address: '…'` in its log. A path, a query, quotes, spaces or several addresses are invalid.
+- **An invalid value** stops the container before nginx starts, with `PUFFIN_SERVER_URL is not a server address: '…'` in its log. A path, a query, quotes, spaces or several addresses are invalid, and so is an IP address such as `http://192.168.1.10:8080` or `http://[::1]:8080`: by the Content-Security-Policy standard, a source never matches an IP address, so a browser that follows it could not call the server. Use a host name, for a test on your own machine `localhost`.
 
 ### Security headers
 
