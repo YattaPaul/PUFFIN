@@ -1,0 +1,6 @@
+# Only what the Dockerfile copies goes into the build context.
+*
+!dist/webclient/browser/
+!docker/default.conf
+!docker/security-headers.conf
+!docker/40-puffin-runtime-config.sh

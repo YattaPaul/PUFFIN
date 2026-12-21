@@ -4,6 +4,9 @@ spring:
   # The database connection has no defaults and is set from the environment:
   # SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD
 
+# Web client addresses that may call the API from another origin (E-33), none by default:
+# PUFFIN_CORS_ALLOWED_ORIGINS, a comma-separated list such as https://chat.example.org,http://localhost:8081
+
 management:
   endpoints:
     web:

@@ -116,6 +116,8 @@ jobs:
           name: coverage-webclient
           path: webclient/coverage/webclient/
           if-no-files-found: error
+      - name: Build and test the container image
+        run: npm run test:image
 
   coverage:
     # New and changed code needs at least 80 % line coverage, and the total line coverage of a component must
