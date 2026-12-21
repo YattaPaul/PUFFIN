@@ -95,7 +95,8 @@ class ServerStartupIT {
         assertThat(new JsonContent(response.getBody())).isStrictlyEqualTo("""
                 {"serverVersion": "%s", "apiVersions": ["v1"], "specVersion": "%s"}
                 """.formatted(serverVersion(), specifiedVersion()));
-        assertThat(response.getHeaders().headerNames()).doesNotContain(HttpHeaders.SERVER, "X-Powered-By");
+        assertThat(response.getHeaders().headerNames()).usingElementComparator(String.CASE_INSENSITIVE_ORDER)
+                .doesNotContain(HttpHeaders.SERVER, "X-Powered-By");
     }
 
     @Test
